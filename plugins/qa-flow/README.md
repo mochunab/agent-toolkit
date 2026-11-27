@@ -24,6 +24,8 @@
 
 혼자 하는 프로젝트면 03·10 리뷰는 맥락 없는 서브에이전트 검토와 본인 확인으로 대신한다.
 
+그림으로 보려면 [flow.html](flow.html)을 내려받아 브라우저로 연다. GitHub 화면에서는 HTML이 코드로 보인다. 탭 여섯 개(큰 그림·열한 단계·되돌아가기·환경·사람이 하는 일·자주 막히는 곳)가 있고, AT·FV·RT별로 흐름을 걸러 볼 수 있다.
+
 이 흐름에서 지키는 것:
 
 - **PRD가 없어도 근거를 남긴다.** TC마다 기대 결과의 출처(문서·사용자 확인·현재 동작·코드 추정)를 적는다. 「코드 추정」은 실행 전에 사용자에게 확인받는다
@@ -33,6 +35,7 @@
 
 | 파일 | 내용 |
 |---|---|
+| [flow.html](flow.html) | 사람이 보는 흐름 그림. 지도·단계·되돌아가기·환경·사람이 하는 일·자주 막히는 곳 |
 | [SKILL.md](skills/qa-flow/SKILL.md) | 모드 고르기, 열한 단계, 되돌아가기, 관문, 사람이 하는 일 |
 | [impact-analysis.md](skills/qa-flow/references/impact-analysis.md) | 영향 범위 조사. PRD 없이 기대 동작을 세우는 법 |
 | [test-cases.md](skills/qa-flow/references/test-cases.md) | TC 쓰기, 실행 방법 정하기, 회귀 목록, TC 리뷰 |

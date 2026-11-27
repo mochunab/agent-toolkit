@@ -1,0 +1,665 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>qa-flow 테스트 흐름</title>
+<meta name="description" content="qa-flow 스킬로 AT·FV·RT 테스트를 진행하는 열한 단계, 되돌아가는 네 경우, 관문, 환경, 사람이 하는 일, 자주 막히는 곳">
+<style>
+  :root{
+    --bg:#FFF; --fg:#1A1A1A; --fg2:#4D4D4D; --fg3:#666; --mute:#808080; --faint:#B3B3B3;
+    --line:#ECECEC; --line-strong:#1A1A1A; --soft:#F7F7F7; --softer:#FCFCFC; --nav:rgba(255,255,255,.94);
+    --node:#FFF; --node-line:#E6E6E6; --node-dash:#B3B3B3; --arrow:#CCC;
+    --accent:#2F6FEB; --accent-bg:#EEF3FE; --accent-line:#D6E2FC; --accent-ink:#1D4FB8; --on-accent:#FFF;
+  }
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+    --bg:#141414; --fg:#EDEDED; --fg2:#C9C9C9; --fg3:#B0B0B0; --mute:#999; --faint:#666;
+    --line:#2A2A2A; --line-strong:#EDEDED; --soft:#1E1E1E; --softer:#191919; --nav:rgba(20,20,20,.92);
+    --node:#1A1A1A; --node-line:#333; --node-dash:#666; --arrow:#555;
+    --accent:#7AA2FF; --accent-bg:#1A2333; --accent-line:#2C3B5A; --accent-ink:#B9CCFF; --on-accent:#0E1526;
+  }}
+  :root[data-theme="dark"]{
+    --bg:#141414; --fg:#EDEDED; --fg2:#C9C9C9; --fg3:#B0B0B0; --mute:#999; --faint:#666;
+    --line:#2A2A2A; --line-strong:#EDEDED; --soft:#1E1E1E; --softer:#191919; --nav:rgba(20,20,20,.92);
+    --node:#1A1A1A; --node-line:#333; --node-dash:#666; --arrow:#555;
+    --accent:#7AA2FF; --accent-bg:#1A2333; --accent-line:#2C3B5A; --accent-ink:#B9CCFF; --on-accent:#0E1526;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard Variable","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+    background:var(--bg);color:var(--fg);font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased;word-break:keep-all}
+  .wrap{max-width:920px;margin:0 auto;padding:0 32px}
+  @media(max-width:680px){.wrap{padding:0 16px}}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.86em;color:var(--fg2);background:var(--soft);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+  pre{margin-top:12px;padding:12px 14px;background:var(--soft);border-radius:8px;overflow-x:auto;font-size:13px;line-height:1.6}
+  pre code{background:none;padding:0;word-break:normal;white-space:pre}
+
+  header{padding:64px 0 0}
+  .brand{display:flex;align-items:center;gap:10px;margin-bottom:48px}
+  .brand .mark{width:12px;height:12px;border-radius:3px;background:var(--accent)}
+  .brand .wm{font-size:17px;font-weight:700;letter-spacing:-.01em}
+  .brand .div{flex:1;height:1px;background:var(--line)}
+  .brand .ctx{font-size:12px;color:var(--mute);letter-spacing:.04em}
+  .kicker{font-size:13px;font-weight:600;color:var(--accent);letter-spacing:.05em;margin-bottom:14px}
+  h1{font-size:clamp(30px,5.5vw,48px);font-weight:800;line-height:1.14;letter-spacing:-.03em;margin-bottom:22px}
+  .dek{font-size:18px;line-height:1.7;color:var(--fg2);max-width:680px}
+  .dek b{color:var(--fg);font-weight:600}
+  .src{margin-top:28px;font-size:12.5px;color:var(--mute)}
+
+  nav{position:sticky;top:0;z-index:50;background:var(--nav);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);margin-top:56px}
+  nav .inner{max-width:920px;margin:0 auto;padding:0 32px;display:flex;gap:28px;overflow-x:auto;scrollbar-width:none}
+  nav .inner::-webkit-scrollbar{display:none}
+  @media(max-width:680px){nav .inner{padding:0 16px;gap:18px}}
+  .tab{padding:18px 0;font:inherit;font-size:15px;color:var(--mute);cursor:pointer;background:none;border:none;
+    white-space:nowrap;border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .15s}
+  .tab:hover{color:var(--fg)}
+  .tab.active{color:var(--fg);border-bottom-color:var(--accent);font-weight:600}
+
+  section{display:none;padding:72px 0 40px}
+  section.active{display:block;animation:fade .3s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .sec-kicker{font-size:13px;font-weight:600;color:var(--accent);letter-spacing:.05em;margin-bottom:12px}
+  h2{font-size:clamp(25px,4vw,34px);font-weight:800;letter-spacing:-.025em;line-height:1.2;margin-bottom:14px}
+  .lead{color:var(--fg2);font-size:17px;line-height:1.7;margin-bottom:8px;max-width:720px}
+  .lead b{color:var(--fg);font-weight:600}
+  h3{font-size:20px;font-weight:700;letter-spacing:-.015em;margin:64px 0 6px}
+  .h3sub{font-size:14px;color:var(--mute);margin-bottom:26px}
+
+  .ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;margin-top:32px;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:14px}
+  .ctl .cl{font-size:12px;font-weight:600;color:var(--mute);letter-spacing:.05em}
+  .ctl .grp{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+  .ctl button{font:inherit;font-size:14px;background:none;border:none;color:var(--mute);cursor:pointer;padding:2px 0;border-bottom:2px solid transparent}
+  .ctl button:hover{color:var(--fg)}
+  .ctl button[aria-pressed="true"]{color:var(--fg);font-weight:600;border-bottom-color:var(--accent)}
+
+  .elist{margin-top:40px;border-top:1px solid var(--line-strong)}
+  .erow{display:grid;grid-template-columns:180px 1fr;gap:32px;padding:24px 0;border-bottom:1px solid var(--line);align-items:start}
+  @media(max-width:680px){.erow{grid-template-columns:1fr;gap:6px;padding:20px 0}}
+  .erow .lhs{display:flex;flex-direction:column;gap:4px}
+  .erow .idx{font-size:12px;font-weight:600;color:var(--mute);letter-spacing:.06em}
+  .erow .ttl{font-size:19px;font-weight:700;letter-spacing:-.01em}
+  .erow .rhs{font-size:15.5px;color:var(--fg2);line-height:1.7;padding-top:2px}
+  .erow .rhs b{color:var(--fg);font-weight:600}
+
+  .map{margin-top:40px;border-top:1px solid var(--line-strong);padding-top:28px;overflow-x:auto}
+  .map svg{display:block;min-width:720px;width:100%;height:auto}
+  .n rect{fill:var(--node);stroke:var(--node-line);stroke-width:1.2;transition:stroke .15s,opacity .15s}
+  .n.noat rect{stroke:var(--node-dash);stroke-dasharray:5 4}
+  a:hover .n rect,a:focus .n rect{stroke:var(--accent)}
+  .n .no{fill:var(--faint);font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+  .n .t{fill:var(--fg);font-size:15px;font-weight:700}
+  .n .s{fill:var(--mute);font-size:12px}
+  .n,.lpg{transition:opacity .15s}
+  .fw{stroke:var(--arrow);stroke-width:1.4;fill:none}
+  .mk{fill:var(--arrow)}
+  .lp{fill:none;stroke:var(--mute);stroke-width:1.3;stroke-dasharray:4 4}
+  .mkl{fill:var(--mute)}
+  .lk circle{fill:var(--bg);stroke:var(--fg);stroke-width:1.2}
+  .lk text{fill:var(--fg);font-size:12px;font-weight:700}
+  .lt{fill:var(--fg3);font-size:12.5px}
+  .pm{display:none}
+  .pm circle{fill:var(--accent)} .pm text{fill:var(--on-accent);font-size:11px;font-weight:700}
+  body.showpain .pm{display:inline}
+  body[data-mode="at"] [data-m]:not([data-m~="at"]),
+  body[data-mode="fv"] [data-m]:not([data-m~="fv"]),
+  body[data-mode="rt"] [data-m]:not([data-m~="rt"]){opacity:.25}
+  .maplegend{display:flex;flex-wrap:wrap;gap:6px 28px;margin-top:18px;font-size:13px;color:var(--mute)}
+  .maplegend b{color:var(--fg);font-weight:600;margin-right:4px}
+
+  .journey{margin-top:44px;border-top:1px solid var(--line-strong)}
+  .jstep{display:grid;grid-template-columns:64px 1fr;gap:24px;padding:28px 0;border-bottom:1px solid var(--line);scroll-margin-top:72px}
+  @media(max-width:680px){.jstep{grid-template-columns:40px 1fr;gap:14px;padding:24px 0}}
+  .jstep .num{font-size:30px;font-weight:800;color:var(--faint);letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}
+  @media(max-width:680px){.jstep .num{font-size:22px}}
+  .jstep .jt{font-size:18px;font-weight:700;letter-spacing:-.01em;margin-bottom:2px}
+  .jstep .jm{font-size:13px;color:var(--mute);letter-spacing:.02em;margin-bottom:8px}
+  .jstep .jd{font-size:15.5px;color:var(--fg2);line-height:1.7}
+  .jstep .jd b{color:var(--fg);font-weight:600}
+  .forks{margin-top:12px;display:flex;flex-direction:column;gap:5px}
+  .fork{font-size:14px;color:var(--fg3);padding-left:16px;position:relative;line-height:1.6}
+  .fork::before{content:"–";position:absolute;left:0;color:var(--faint)}
+  .fork b{color:var(--fg);font-weight:600}
+  body[data-mode="at"] .fork[data-f]:not([data-f~="at"]),
+  body[data-mode="fv"] .fork[data-f]:not([data-f~="fv"]),
+  body[data-mode="rt"] .fork[data-f]:not([data-f~="rt"]){display:none}
+  .note{margin-top:12px;font-size:14px;line-height:1.6;padding:12px 16px;border-radius:8px;background:var(--accent-bg);color:var(--accent-ink)}
+  .note.neutral{background:var(--soft);color:var(--fg2)}
+  .note .lbl{font-weight:700;margin-right:6px}
+  .pain{display:none}
+  body.showpain .pain{display:block}
+  .mnote{display:none;color:var(--mute);font-weight:400;font-size:13px;margin-left:8px}
+  body[data-mode="at"] .jstep:not([data-m~="at"]) .mnote,
+  body[data-mode="fv"] .jstep:not([data-m~="fv"]) .mnote,
+  body[data-mode="rt"] .jstep:not([data-m~="rt"]) .mnote{display:inline}
+
+  .tbl{margin-top:28px;width:100%;border-collapse:collapse;font-size:14.5px}
+  .tbl th{text-align:left;padding:12px 16px 12px 0;font-size:12px;font-weight:600;color:var(--mute);letter-spacing:.04em;border-bottom:2px solid var(--line-strong);white-space:nowrap}
+  .tbl td{text-align:left;padding:14px 16px 14px 0;border-bottom:1px solid var(--line);vertical-align:top;color:var(--fg2)}
+  .tbl td:last-child,.tbl th:last-child{padding-right:0}
+  .tbl td b{color:var(--fg);font-weight:600}
+  .tblwrap{overflow-x:auto}
+  .nw{white-space:nowrap}
+
+  .envs{margin-top:40px;border-top:1px solid var(--line-strong);display:grid;grid-template-columns:repeat(2,1fr)}
+  .env{padding:24px 24px 24px 0;border-bottom:1px solid var(--line)}
+  .env:nth-child(even){padding-left:24px;border-left:1px solid var(--line)}
+  @media(max-width:680px){.envs{grid-template-columns:1fr}.env,.env:nth-child(even){padding:22px 0;border-left:0}}
+  .env .idx{font-size:12px;font-weight:600;color:var(--mute);letter-spacing:.06em}
+  .env .ttl{font-size:19px;font-weight:700;letter-spacing:-.01em;margin:2px 0 10px}
+  .env ul{list-style:none}
+  .env li{font-size:14.5px;color:var(--fg2);line-height:1.6;padding:6px 0 6px 16px;position:relative}
+  .env li::before{content:"–";position:absolute;left:0;color:var(--faint)}
+
+  .callout{margin:32px 0;padding:22px 26px;border-radius:12px;background:var(--softer);border:1px solid var(--line);font-size:15px;line-height:1.7;color:var(--fg2)}
+  .callout.warn{background:var(--accent-bg);border-color:var(--accent-line)}
+  .callout .lbl{display:block;font-size:13px;font-weight:700;color:var(--fg);margin-bottom:6px}
+  .callout.warn .lbl{color:var(--accent-ink)}
+  .callout b{color:var(--fg);font-weight:600}
+
+  a{color:var(--accent)}
+  a.xref{color:inherit;text-decoration:underline dotted;text-decoration-color:var(--faint);text-underline-offset:3px;cursor:pointer}
+  a.xref:hover,a.xref:focus-visible{color:var(--accent);text-decoration-color:var(--accent)}
+  .note a.xref{text-decoration-color:currentColor}
+  [id^="gate-"],[id^="loop-"],[id^="pain-"],.jstep{scroll-margin-top:84px}
+  .flash{animation:flash 1.8s ease}
+  @keyframes flash{0%,45%{background:var(--accent-bg)}100%{background:transparent}}
+  .progress{position:fixed;top:0;left:0;height:2px;width:0;background:var(--accent);z-index:60;transition:width .08s linear}
+  footer{margin:40px 0 80px;padding-top:28px;border-top:1px solid var(--line);font-size:13px;color:var(--mute);line-height:1.8}
+  footer code{background:none;padding:0;color:var(--fg3)}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px}
+  @media print{nav,.progress,.ctl{display:none!important}body{font-size:12px}section{display:block!important;page-break-inside:auto}.pain{display:block}}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body data-mode="all">
+<div class="progress" id="progress"></div>
+
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <span class="mark" aria-hidden="true"></span>
+      <span class="wm">qa-flow</span>
+      <span class="div"></span>
+      <span class="ctx">agent-toolkit · 테스트 흐름</span>
+    </div>
+    <div class="kicker">AT · FV · RT · 전체 흐름</div>
+    <h1>출시 전 테스트를<br>열한 단계로 읽기</h1>
+    <p class="dek">「FV 돌리자」 한마디 뒤에 결과지가 나오기까지 무엇이 어떤 순서로 일어나는지 정리했다. 모드는 <b>AT·FV·RT</b> 셋이다. 흐름은 <b>열한 단계</b>와 앞 단계로 <b>되돌아가는 네 경우</b>로 나뉜다. 건너뛰면 사고가 나기 쉬운 곳에는 <b>관문</b>을 둔다. 기획서(PRD)가 없어도 같은 흐름으로 간다.</p>
+    <p class="src">기준 <code>qa-flow</code> 스킬 0.1.0 · <code>SKILL.md</code> · <code>references/</code> · <code>scripts/qa.py</code></p>
+  </div>
+</header>
+
+<nav>
+  <div class="inner" role="tablist" aria-label="섹션">
+    <button class="tab active" data-t="overview" role="tab" aria-selected="true" aria-controls="overview">큰 그림</button>
+    <button class="tab" data-t="steps" role="tab" aria-selected="false" aria-controls="steps">열한 단계</button>
+    <button class="tab" data-t="loops" role="tab" aria-selected="false" aria-controls="loops">되돌아가기</button>
+    <button class="tab" data-t="envs" role="tab" aria-selected="false" aria-controls="envs">환경</button>
+    <button class="tab" data-t="human" role="tab" aria-selected="false" aria-controls="human">사람이 하는 일</button>
+    <button class="tab" data-t="pains" role="tab" aria-selected="false" aria-controls="pains">자주 막히는 곳</button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- ===================== 큰 그림 ===================== -->
+<section id="overview" class="active">
+  <div class="sec-kicker">OVERVIEW</div>
+  <h2>한 장 지도 —<br>열한 단계와 되돌아가는 네 경우</h2>
+  <p class="lead">실선은 기본 순서다. 점선 화살표는 앞 단계로 되돌아가는 경우다(A~D). 점선 네모는 <b>AT에는 없는 단계</b>다. 네모를 누르면 그 단계 설명으로 간다.</p>
+
+  <div class="ctl">
+    <span class="cl">보기</span>
+    <span class="grp mode">
+      <button data-mode="all" aria-pressed="true">전체</button>
+      <button data-mode="at" aria-pressed="false">AT만</button>
+      <button data-mode="fv" aria-pressed="false">FV만</button>
+      <button data-mode="rt" aria-pressed="false">RT만</button>
+    </span>
+    <span class="grp"><button class="painbtn" aria-pressed="false">자주 막히는 곳 표시</button></span>
+  </div>
+
+  <div class="map">
+  <svg viewBox="0 0 984 444" role="img" aria-label="열한 단계 흐름과 되돌아가는 경우 A부터 D">
+    <defs>
+      <marker id="aw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" class="mk"/></marker>
+      <marker id="al" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" class="mkl"/></marker>
+    </defs>
+
+    <!-- A: TC가 바뀌면 (03 → 04) -->
+    <g class="lpg" data-m="fv rt">
+      <path class="lp" d="M414 72 C 418 26, 574 26, 578 66" marker-end="url(#al)"/>
+      <g class="lk"><circle cx="496" cy="30" r="10"/><text x="496" y="34" text-anchor="middle">A</text></g>
+      <text class="lt" x="512" y="34">TC가 바뀌면 계획부터 다시 맞춤</text>
+    </g>
+
+    <!-- 기본 흐름 -->
+    <path class="fw" d="M160 108H172" marker-end="url(#aw)"/>
+    <path class="fw" d="M324 108H336" marker-end="url(#aw)"/>
+    <path class="fw" d="M488 108H500" marker-end="url(#aw)"/>
+    <path class="fw" d="M652 108H664" marker-end="url(#aw)"/>
+    <path class="fw" d="M816 108H828" marker-end="url(#aw)"/>
+    <path class="fw" d="M906 144V184H86V260" marker-end="url(#aw)"/>
+    <path class="fw" d="M160 300H172" marker-end="url(#aw)"/>
+    <path class="fw" d="M324 300H336" marker-end="url(#aw)"/>
+    <path class="fw" d="M488 300H500" marker-end="url(#aw)"/>
+    <path class="fw" d="M652 300H664" marker-end="url(#aw)"/>
+
+    <!-- D: 다음 환경 → 04 -->
+    <g class="lpg" data-m="fv rt">
+      <path class="lp" d="M742 264V216H578V150" marker-end="url(#al)"/>
+      <g class="lk"><circle cx="660" cy="216" r="10"/><text x="660" y="220" text-anchor="middle">D</text></g>
+      <text class="lt" x="676" y="211">새 실행 폴더로 04부터 다시</text>
+    </g>
+
+    <!-- C: 고친 뒤 재확인 -->
+    <path class="lp" d="M218 264 C 216 228, 284 228, 282 258" marker-end="url(#al)"/>
+    <g class="lk"><circle cx="200" cy="236" r="10"/><text x="200" y="240" text-anchor="middle">C</text></g>
+    <text class="lt" x="296" y="246">고친 뒤 재확인</text>
+
+    <!-- B: 판정이 바뀌면 (10 → 07) -->
+    <path class="lp" d="M578 338 C 578 414, 86 414, 86 342" marker-end="url(#al)"/>
+    <g class="lk"><circle cx="300" cy="428" r="10"/><text x="300" y="432" text-anchor="middle">B</text></g>
+    <text class="lt" x="316" y="432">판정이 바뀌면 기록부터 다시 적음</text>
+
+    <!-- 노드: 1줄 -->
+    <a href="#s1"><g class="n" data-m="at fv rt"><rect x="12" y="72" width="148" height="72" rx="10"/><text class="no" x="24" y="98">01</text>
+      <text class="t" x="60" y="104">영향 범위</text><text class="s" x="60" y="124">PRD 없어도</text></g></a>
+    <a href="#s2"><g class="n" data-m="at fv rt"><rect x="176" y="72" width="148" height="72" rx="10"/><text class="no" x="188" y="98">02</text>
+      <text class="t" x="224" y="104">TC 쓰기</text><text class="s" x="224" y="124">근거·실행 방법</text></g></a>
+    <a href="#s3"><g class="n noat" data-m="fv rt"><rect x="340" y="72" width="148" height="72" rx="10"/><text class="no" x="352" y="98">03</text>
+      <text class="t" x="388" y="104">TC 리뷰</text><text class="s" x="388" y="124">빠진 검증 찾기</text></g></a>
+    <a href="#s4"><g class="n" data-m="at fv rt"><rect x="504" y="72" width="148" height="72" rx="10"/><text class="no" x="516" y="98">04</text>
+      <text class="t" x="552" y="104">계획</text><text class="s" x="552" y="124">준비표·스크립트</text></g></a>
+    <a href="#s5"><g class="n" data-m="at fv rt"><rect x="668" y="72" width="148" height="72" rx="10"/><text class="no" x="680" y="98">05</text>
+      <text class="t" x="716" y="104">데이터 준비</text><text class="s" x="716" y="124">계정·시험 데이터</text></g></a>
+    <a href="#s6"><g class="n" data-m="at fv rt"><rect x="832" y="72" width="148" height="72" rx="10"/><text class="no" x="844" y="98">06</text>
+      <text class="t" x="880" y="104">실행</text><text class="s" x="880" y="124">스크립트 기본</text></g></a>
+    <!-- 노드: 2줄 -->
+    <a href="#s7"><g class="n" data-m="at fv rt"><rect x="12" y="264" width="148" height="72" rx="10"/><text class="no" x="24" y="290">07</text>
+      <text class="t" x="60" y="296">기록</text><text class="s" x="60" y="316">판정마다·등급</text></g></a>
+    <a href="#s8"><g class="n" data-m="at fv rt"><rect x="176" y="264" width="148" height="72" rx="10"/><text class="no" x="188" y="290">08</text>
+      <text class="t" x="224" y="296">실패·재확인</text><text class="s" x="224" y="316">이슈 → 수정</text></g></a>
+    <a href="#s9"><g class="n" data-m="at fv rt"><rect x="340" y="264" width="148" height="72" rx="10"/><text class="no" x="352" y="290">09</text>
+      <text class="t" x="388" y="296">결과지</text><text class="s" x="388" y="316">기록과 같은 숫자</text></g></a>
+    <a href="#s10"><g class="n noat" data-m="fv rt"><rect x="504" y="264" width="148" height="72" rx="10"/><text class="no" x="516" y="290">10</text>
+      <text class="t" x="552" y="296">결과 리뷰</text><text class="s" x="552" y="316">다시 볼 목록</text></g></a>
+    <a href="#s11"><g class="n noat" data-m="fv rt"><rect x="668" y="264" width="148" height="72" rx="10"/><text class="no" x="680" y="290">11</text>
+      <text class="t" x="716" y="296">다음 환경</text><text class="s" x="716" y="316">원복 점검</text></g></a>
+
+    <!-- 자주 막히는 곳 개수 -->
+    <g class="pm"><circle cx="156" cy="76" r="10"/><text x="156" y="80" text-anchor="middle">1</text></g>
+    <g class="pm"><circle cx="648" cy="76" r="10"/><text x="648" y="80" text-anchor="middle">2</text></g>
+    <g class="pm"><circle cx="812" cy="76" r="10"/><text x="812" y="80" text-anchor="middle">2</text></g>
+    <g class="pm"><circle cx="976" cy="76" r="10"/><text x="976" y="80" text-anchor="middle">3</text></g>
+    <g class="pm"><circle cx="156" cy="268" r="10"/><text x="156" y="272" text-anchor="middle">1</text></g>
+  </svg>
+  </div>
+  <div class="maplegend">
+    <span><b>A</b>수행 중 TC 변경</span><span><b>B</b>판정 변경</span><span><b>C</b>실패 → 수정 → 재확인</span><span><b>D</b>다음 환경으로</span>
+  </div>
+
+  <div class="callout">
+    <span class="lbl">시작 — 모드 고르기와 실행 폴더</span>
+    작은 수정은 <b>AT</b>, 화면·데이터 여러 곳에 닿는 변경은 <b>FV</b>, 출시 직전 핵심 흐름 확인은 <b>RT</b>다. 섞어서 고를 수 있다. 대상(브랜치·PR·커밋 범위)·문서 유무·환경·쓸 수 있는 도구 중 모르는 것은 한 번에 묻는다. 그다음 실행 폴더를 만든다.
+    <pre><code>QA init qa/2026-12-01-checkout --mode FV,RT --env staging [--shared]</code></pre>
+    <span class="nw"><code>QA</code></span> = <code>python3 &lt;스킬 폴더&gt;/scripts/qa.py</code>. <code>--shared</code>는 운영 데이터나 남과 같이 쓰는 데이터를 건드릴 때 붙인다.
+  </div>
+
+  <h3>관문 넷</h3>
+  <p class="h3sub">건너뛰면 사고가 나기 쉬운 곳. 기록 스크립트 <code>qa.py</code>가 기록할 때 검사한다. 막는 건 둘, 경고는 둘이다</p>
+  <div class="tblwrap"><table class="tbl">
+    <thead><tr><th>관문</th><th>언제</th><th>하는 일</th></tr></thead>
+    <tbody>
+      <tr id="gate-plan"><td><b>계획</b></td><td>첫 기록</td><td>FV·RT인데 영향 범위 표의 「영향 받는 곳」이나 데이터 준비표가 비어 있으면 <b>막는다</b>. TC가 하나도 없어도 막는다</td></tr>
+      <tr id="gate-grade"><td><b>등급</b></td><td>매 기록</td><td>등급과 판정이 어긋나면(일부 확인을 PASS로 등) <b>막는다</b>. 근거 없는 실측 PASS, 비고 없는 나머지 등급, TC 문서에 없는 ID도 막는다</td></tr>
+      <tr id="gate-shared"><td><b>공유 데이터</b></td><td>매 기록</td><td><code>--shared</code> 실행인데 기준선 표가 비어 있으면 <b>경고만</b> 한다</td></tr>
+      <tr id="gate-script"><td><b>스크립트 검수</b></td><td>스크립트 판정</td><td>스크립트 결과를 화면과 대조한 기록(<code>--checked</code>)이 없으면 <b>경고만</b> 한다</td></tr>
+    </tbody>
+  </table></div>
+  <p class="h3sub" style="margin-top:14px">급할 때는 <code>--gate-off "&lt;이유&gt;"</code>로 계획 관문을 넘는다. 이유는 기록에 남고 결과지에 따로 보인다. 관문은 표가 채워졌는지만 본다. 내용이 맞는지는 사람이 확인한다.</p>
+
+  <h3>용어</h3>
+  <p class="h3sub">이 문서에서 「사용자」는 스킬에 일을 시키는 사람, 「이용자」는 테스트하는 서비스를 쓰는 사람이다</p>
+  <div class="elist">
+    <div class="erow"><div class="lhs"><span class="idx">모드 1</span><span class="ttl">AT</span></div>
+      <div class="rhs">인수 테스트. <b>바꾼 것이 의도대로 되나</b>를 본다. 항목은 수용 기준, 문서가 없으면 기대 동작 메모에서 나온다.</div></div>
+    <div class="erow"><div class="lhs"><span class="idx">모드 2</span><span class="ttl">FV</span></div>
+      <div class="rhs">기능 전체 검증. <b>바꾼 것과, 그 변경이 닿는 기존 기능</b>까지 본다. AT 항목에 영향 범위 표의 행을 더한다.</div></div>
+    <div class="erow"><div class="lhs"><span class="idx">모드 3</span><span class="ttl">RT</span></div>
+      <div class="rhs">회귀 테스트. <b>출시 전에 핵심 흐름이 그대로인가</b>를 본다. 프로젝트의 회귀 목록에서 골라 쓰고, 기대 결과는 지금 운영 동작이다.</div></div>
+    <div class="erow"><div class="lhs"><span class="idx">기록처</span><span class="ttl">실행 폴더</span></div>
+      <div class="rhs">테스트 한 번(모드·환경 하나)의 파일을 모은 폴더. 영향 범위 표·TC·준비표·기록(<code>results.jsonl</code>)·증거·결과지가 들어간다. 프로젝트 안 <code>qa/&lt;날짜&gt;-&lt;기능&gt;/</code>을 권한다.</div></div>
+    <div class="erow"><div class="lhs"><span class="idx">산출물 1</span><span class="ttl">영향 범위 표</span></div>
+      <div class="rhs"><code>impact.md</code>. 바뀐 것, 그 변경이 닿는 곳, 근거(파일·커밋·이슈), 위험을 적은 표. TC를 쓰기 전에 만든다.</div></div>
+    <div class="erow"><div class="lhs"><span class="idx">산출물 2</span><span class="ttl">데이터 준비표</span></div>
+      <div class="rhs"><code>data-prep.md</code>. 계정·상태·데이터마다 만드는 방법과 대기 시간을 모은 표. 수행 전에 한 번에 준비하려고 쓴다.</div></div>
+    <div class="erow"><div class="lhs"><span class="idx">산출물 3</span><span class="ttl">기준선 표</span></div>
+      <div class="rhs"><code>baseline.md</code>. 운영·공유 데이터를 건드리기 전 원래 값·캡처·원복 방법을 적는다. 끝나면 이 표로 원복을 점검한다.</div></div>
+    <div class="erow"><div class="lhs"><span class="idx">산출물 4</span><span class="ttl">회귀 목록</span></div>
+      <div class="rhs"><code>qa/regression-suite.md</code>. 이용자가 매일 지나는 핵심 흐름 목록. 출시마다 여기서 RT 항목을 고르고, 끝나면 갱신한다.</div></div>
+    <div class="erow"><div class="lhs"><span class="idx">판정</span><span class="ttl">판정 등급</span></div>
+      <div class="rhs">실측 PASS·대체 근거 PASS·일부 확인·갈음·막힘·FAIL·제외. 실제로 다 본 것만 실측 PASS다(<a class="xref" href="#s7">07 기록</a>).</div></div>
+    <div class="erow"><div class="lhs"><span class="idx">세션 넘김</span><span class="ttl">인계서</span></div>
+      <div class="rhs">세션을 넘길 때 남기는 상태 문서. 맨 위에 「이 작업은 <code>qa-flow</code> 스킬로 진행한다」를 고정으로 적는다. 절차·명령은 스킬이 정본이고, 인계서에는 지금 단계·결정·데이터만 둔다.</div></div>
+  </div>
+</section>
+
+<!-- ===================== 열한 단계 ===================== -->
+<section id="steps">
+  <div class="sec-kicker">STEPS</div>
+  <h2>열한 단계 —<br>누가, 무엇으로, 무엇을 남기나</h2>
+  <p class="lead">단계마다 하는 사람, 쓰는 도구, 남는 것을 적었다. 위 「보기」로 모드를 고르면 그 모드에 없는 단계는 흐려지고, 그 모드에 해당하지 않는 줄은 숨는다.</p>
+
+  <div class="ctl">
+    <span class="cl">보기</span>
+    <span class="grp mode">
+      <button data-mode="all" aria-pressed="true">전체</button>
+      <button data-mode="at" aria-pressed="false">AT만</button>
+      <button data-mode="fv" aria-pressed="false">FV만</button>
+      <button data-mode="rt" aria-pressed="false">RT만</button>
+    </span>
+    <span class="grp"><button class="painbtn" aria-pressed="false">자주 막히는 곳 표시</button></span>
+  </div>
+
+  <div class="journey">
+
+    <div class="jstep" id="s1" data-m="at fv rt"><div class="num">01</div><div>
+      <div class="jt">영향 범위 조사</div>
+      <div class="jm">FV·RT · AT는 문서가 없을 때만 · 에이전트 조사, 사용자 확인</div>
+      <div class="jd">바뀐 것에서 출발해, 그 변경이 닿는 곳을 근거와 함께 <b>표 하나</b>로 만든다. PRD가 있으면 PRD가, 없으면 코드·이슈·사용자 설명이 출발점이다. 남는 것은 <code>impact.md</code>다.</div>
+      <div class="forks">
+        <div class="fork"><b>바뀐 것</b> PRD·이슈·PR 본문·커밋 메시지를 읽는다. 없으면 세 가지를 묻는다: 무엇을 바꿨나, 누가 쓰나, 무엇이 깨지면 가장 큰일인가</div>
+        <div class="fork" data-f="fv rt"><b>코드</b> <code>git diff --stat main...HEAD</code>로 바뀐 파일을 화면·API·데이터·배치·설정·공용 모듈·외부 연동·권한으로 나눈다. 커밋 전이면 <code>git diff HEAD</code></div>
+        <div class="fork" data-f="fv rt"><b>바깥으로</b> 바뀐 것을 쓰는 곳을 두 단계까지 따라간다. 같은 영역의 열린 이슈·PR, 개발 중 나간 긴급 수정, 기존 자동 테스트도 본다</div>
+        <div class="fork"><b>기대 동작</b> 문서가 없으면 기대 결과마다 근거를 단다: 문서·사용자 확인·현재 동작·코드 추정. 코드 추정은 질문으로 묶어 확인받는다</div>
+        <div class="fork" data-f="at"><b>AT</b> 문서가 있으면 이 단계를 건너뛴다. 없으면 「바뀐 것」·「기대 동작」만 쓴다</div>
+      </div>
+      <div class="note neutral"><span class="lbl">사람</span>표를 읽고 확인한다. 위험 높음·코드 추정·범위 밖 행을 직접 읽는다. 확인 전에 TC로 넘어가지 않는다</div>
+      <div class="note pain" id="pain-n1"><span class="lbl">막힘 1</span>기획 문서만 보고 TC를 쓰면 같은 코드·데이터를 쓰는 다른 기능을 놓친다. 그 충돌은 리뷰나 출시 뒤에야 드러난다(<a class="xref" href="#pain-1">자주 막히는 곳 1</a>)</div>
+    </div></div>
+
+    <div class="jstep" id="s2" data-m="at fv rt"><div class="num">02</div><div>
+      <div class="jt">TC 쓰기</div>
+      <div class="jm">AT·FV·RT · 에이전트 작성, 사용자 확인</div>
+      <div class="jd">무엇을 확인할지 목록을 만든다. 모드마다 출처가 다르다. TC마다 <b>기대 결과의 근거·판정 환경·필요한 데이터·대기 시간·실행 방법</b>을 적는다. 남는 것은 <code>tc.md</code>다.</div>
+      <div class="forks">
+        <div class="fork" data-f="at fv"><b>AT</b> 수용 기준 하나에 TC 하나. 문서가 없으면 「바뀐 것」·「기대 동작」에서 뽑는다</div>
+        <div class="fork" data-f="fv"><b>FV</b> AT 항목 + 영향 범위 표의 「영향 받는 곳」 행 + 예외·경계값·권한·플랫폼 차이. 위험 높음 행은 TC가 적어도 하나 있어야 한다</div>
+        <div class="fork" data-f="rt"><b>RT</b> 회귀 목록에서 P0 전부와 영향 범위와 겹치는 항목을 골라 <code>tc.md</code>로 옮긴다. 첫 RT면 핵심 흐름 5~10개로 목록부터 만든다</div>
+        <div class="fork"><b>실행 방법</b> 반복할 TC는 <b>스크립트</b>가 기본. 스크립트로 못 만드는 것만 <b>에이전트</b>, 결제·남의 기기·비밀번호만 <b>사람</b></div>
+        <div class="fork"><b>기대 결과</b> 화면이나 데이터로 확인할 수 있게 쓴다. 노출에서 멈추지 않고 눌렀을 때의 실제 동작까지 넣는다</div>
+      </div>
+      <div class="note neutral"><span class="lbl">명령</span><code>QA check &lt;폴더&gt;</code> — 목록 표의 ID 중복·형식과 계획 파일 상태를 본다</div>
+    </div></div>
+
+    <div class="jstep" id="s3" data-m="fv rt"><div class="num">03</div><div>
+      <div class="jt">TC 리뷰<span class="mnote">이 모드에는 없다</span></div>
+      <div class="jm">FV · RT는 선택 · 서브에이전트 검토, 사용자 결정</div>
+      <div class="jd">대화를 보지 않은 서브에이전트에게 영향 범위 표와 TC만 주고 <b>빠진 검증</b>과 <b>근거 없는 TC</b>를 찾게 한다. 같이 일하는 사람이 있으면 리뷰 요청 글 초안을 만든다.</div>
+      <div class="forks">
+        <div class="fork"><b>반영</b> 지적을 그대로 다 넣지 않는다. 반영할 것과 안 할 것, 이유를 보여 주고 사용자가 정한다</div>
+        <div class="fork"><b>동의 받기</b> 다른 환경·기기 결과로 대신할 TC(갈음)와 코드·가짜 응답으로 판정할 TC(대체 근거)는 이때 목록으로 동의를 받는다</div>
+        <div class="fork"><b>병행</b> 리뷰가 안 끝나도 실행은 시작할 수 있다. 리뷰로 TC가 바뀌면 <a class="xref" href="#loop-a">되돌아가기 A</a></div>
+      </div>
+      <div class="note neutral"><span class="lbl">혼자라면</span>서브에이전트 검토와 본인 확인으로 끝낸다</div>
+    </div></div>
+
+    <div class="jstep" id="s4" data-m="at fv rt"><div class="num">04</div><div>
+      <div class="jt">계획 — 첫 판정 전에</div>
+      <div class="jm">AT·FV·RT · 에이전트 작성, 사용자 확인</div>
+      <div class="jd">수행 전에 무엇을 언제 어디서 볼지 정한다. 남는 것은 <code>data-prep.md</code>와 스크립트, <code>--shared</code>면 <code>baseline.md</code>다.</div>
+      <div class="forks">
+        <div class="fork"><b>데이터 준비표</b> 계정·상태·데이터마다 만드는 방법과 대기 시간을 모은다. 필요 없으면 「필요 없음」 한 줄</div>
+        <div class="fork"><b>스크립트</b> 「스크립트」 TC를 Playwright(웹)·Maestro(앱)·HTTP 요청으로 만든다</div>
+        <div class="fork"><b>대기 TC 먼저</b> 배치(정해진 시각에 도는 작업)·자정·24시간 TC는 첫날 세팅한다. 배치가 어떤 데이터를 대상으로 삼는지 코드로 확인하고 데이터를 맞춘다</div>
+        <div class="fork"><b>부탁은 한 번에</b> 관리자 설정·테스트 ID처럼 남에게 부탁할 것은 글 하나로 묶는다. 부탁할 사람이 없으면 직접 할 일로 적는다</div>
+        <div class="fork"><b>기준선 표</b> <code>--shared</code> 환경이면 건드릴 데이터의 원래 값과 원복 방법을 적는다</div>
+      </div>
+      <div class="note"><span class="lbl">관문</span><a class="xref" href="#gate-plan">계획 관문</a> — FV·RT는 영향 범위 표나 준비표가 비어 있으면 첫 기록이 막힌다. 계획 없이 실행으로 넘어가지 못한다</div>
+      <div class="note pain" id="pain-n2"><span class="lbl">막힘 2</span>판정 환경을 안 정하고 첫 환경에서 다 돌린 뒤 다시 나눈다. 데이터는 수행 중 하나씩 부탁해 기다림이 쌓인다(<a class="xref" href="#pain-2">자주 막히는 곳 2</a>)</div>
+      <div class="note pain" id="pain-n3"><span class="lbl">막힘 3</span>배치의 대상 조건을 모른 채 데이터를 만들어, 하루를 기다려도 판정을 못 한다(<a class="xref" href="#pain-3">자주 막히는 곳 3</a>)</div>
+    </div></div>
+
+    <div class="jstep" id="s5" data-m="at fv rt"><div class="num">05</div><div>
+      <div class="jt">데이터 준비</div>
+      <div class="jm">AT·FV·RT · 에이전트 조작, 사람 로그인·결제</div>
+      <div class="jd">준비표 순서대로 만든다. 이미 있는 시험 계정·데이터를 먼저 쓰고 없을 때만 만든다.</div>
+      <div class="forks">
+        <div class="fork"><b>이름 표시</b> 새로 만든 데이터는 이름 앞에 <code>[QA]</code>를 붙인다. 끝나고 이번에 만든 것만 골라 정리한다</div>
+        <div class="fork"><b>계정</b> 계정 하나에 브라우저 프로필 하나. 같은 프로필의 탭끼리는 로그인이 공유된다</div>
+        <div class="fork"><b>비밀번호</b> 테스트 계정 비밀번호는 저장소 밖 파일에서 스크립트가 넣는다. 운영 계정·남의 계정은 사람이 한 번에 로그인한다</div>
+        <div class="fork"><b>운영·공유 데이터</b> 기준선 표를 먼저 쓰고, 정해 둔 시험 데이터만 건드린다(<a class="xref" href="#envs">환경 탭</a>)</div>
+      </div>
+      <div class="note"><span class="lbl">관문</span><a class="xref" href="#gate-shared">공유 데이터 관문</a> — 기준선 표 없이 <code>--shared</code> 실행에 기록하면 경고가 뜬다</div>
+      <div class="note pain" id="pain-n4"><span class="lbl">막힘 4</span>한 브라우저 프로필에서 계정을 바꿔 가며 확인하다 계정이 섞인다(<a class="xref" href="#pain-4">자주 막히는 곳 4</a>)</div>
+      <div class="note pain" id="pain-n5"><span class="lbl">막힘 5</span>운영·공유 데이터를 건드리고 원래 값을 몰라 원복하지 못한다(<a class="xref" href="#pain-5">자주 막히는 곳 5</a>)</div>
+    </div></div>
+
+    <div class="jstep" id="s6" data-m="at fv rt"><div class="num">06</div><div>
+      <div class="jt">실행</div>
+      <div class="jm">AT·FV·RT · 스크립트·에이전트 판정, 사용자는 애매한 판정</div>
+      <div class="jd">반복할 TC는 <b>스크립트가 기본</b>이다. 스크립트는 첫 실행 때 한 번 화면과 대조해, 기대 결과를 정말 확인하는지 검수한 뒤 판정에 쓴다. 판정한 자리에서 캡처한다(<code>evidence/&lt;ID&gt;.png</code>).</div>
+      <div class="forks">
+        <div class="fork"><b>스크립트</b> 웹 Playwright, 앱 Maestro·adb, API는 HTTP 요청. 확인 단계가 건너뛰어진 「통과」는 PASS가 아니다</div>
+        <div class="fork"><b>에이전트</b> 눈으로만 판정되는 화면 배치·겹침, 여러 이용자 화면을 오가는 흐름, 선택자(화면 요소를 찾는 이름표)가 없는 화면</div>
+        <div class="fork"><b>사람</b> 결제창, 남의 기기로 받는 확인, 맡기지 않은 비밀번호·인증번호</div>
+        <div class="fork"><b>나눠 돌리기</b> 계정(이용자 역할)마다 세션 하나가 끝까지 맡는다. 장비별로 나누지 않는다</div>
+        <div class="fork"><b>포커스</b> 사용자가 띄운 크롬에 스크립트가 붙으면 탭을 뒤에서 연다. 앞으로 열면 탭마다 창이 튀어나와 사용자 작업이 끊긴다</div>
+      </div>
+      <div class="note"><span class="lbl">관문</span><a class="xref" href="#gate-script">스크립트 검수 관문</a> — 화면과 대조한 기록 없이 스크립트 판정을 적으면 경고가 뜬다</div>
+      <div class="note pain" id="pain-n6"><span class="lbl">막힘 6</span>스크립트가 확인 단계를 건너뛰고 통과로 나온다(<a class="xref" href="#pain-6">자주 막히는 곳 6</a>)</div>
+      <div class="note pain" id="pain-n7"><span class="lbl">막힘 7</span>스크립트가 탭을 열 때마다 크롬이 화면 맨 앞으로 나와 사용자 입력을 가로챈다(<a class="xref" href="#pain-7">자주 막히는 곳 7</a>)</div>
+      <div class="note pain" id="pain-n8"><span class="lbl">막힘 8</span>장비별로 나눈 세션끼리 데이터가 엇갈리고, 같은 기록을 두 곳에서 써서 덮인다(<a class="xref" href="#pain-8">자주 막히는 곳 8</a>)</div>
+    </div></div>
+
+    <div class="jstep" id="s7" data-m="at fv rt"><div class="num">07</div><div>
+      <div class="jt">기록 — 판정 하나마다 바로</div>
+      <div class="jm">AT·FV·RT · 메인 세션만</div>
+      <div class="jd">판정하면 곧바로 기록한다. 모았다가 끝에 쓰지 않는다. 서브에이전트는 판정과 증거만 돌려주고 기록은 메인이 한 건씩 한다. PASS는 근거에 따라 나눠 적는다.</div>
+      <div class="tblwrap"><table class="tbl">
+        <thead><tr><th>본 결과</th><th>등급</th><th>기록</th></tr></thead>
+        <tbody>
+          <tr><td>그 환경에서 기대 결과를 다 봄(스크립트 포함)</td><td><b>실측 PASS</b></td><td class="nw"><code>PASS</code> + 비고나 증거</td></tr>
+          <tr><td>코드·가짜 응답·남의 캡처로 판정</td><td><b>대체 근거 PASS</b></td><td class="nw"><code>PASS --grade substitute</code></td></tr>
+          <tr><td>기대 결과를 일부만 봄</td><td><b>일부 확인</b></td><td class="nw"><code>PENDING --grade partial</code></td></tr>
+          <tr><td>다른 환경·기기 결과로 대신</td><td><b>갈음</b></td><td class="nw"><code>PENDING --grade proxy</code></td></tr>
+          <tr><td>데이터·권한·배포가 없어 못 봄</td><td><b>막힘</b></td><td class="nw"><code>PENDING</code></td></tr>
+          <tr><td>기대와 다름</td><td><b>FAIL</b></td><td class="nw"><code>FAIL --issue &lt;주소&gt;</code></td></tr>
+          <tr><td>이번 범위에서 뺌</td><td><b>제외</b></td><td class="nw"><code>SKIP</code></td></tr>
+        </tbody>
+      </table></div>
+      <pre><code>QA record &lt;폴더&gt; FV-012 PASS --evidence evidence/FV-012.png --note "staging, 크롬"
+QA record &lt;폴더&gt; FV-020 PENDING --grade partial --note "일부만 확인 — 목록은 봄, 알림은 못 봄"
+QA summary &lt;폴더&gt;</code></pre>
+      <div class="note"><span class="lbl">관문</span><a class="xref" href="#gate-grade">등급 관문</a> — 등급과 판정이 어긋나거나 근거가 없는 기록은 막는다</div>
+      <div class="note pain" id="pain-n9"><span class="lbl">막힘 9</span>대체 근거로 판정하거나 일부만 본 것을 PASS로 적어, 리뷰에서 내려가고 결과 전체의 신뢰가 떨어진다(<a class="xref" href="#pain-9">자주 막히는 곳 9</a>)</div>
+    </div></div>
+
+    <div class="jstep" id="s8" data-m="at fv rt"><div class="num">08</div><div>
+      <div class="jt">실패 처리와 재확인</div>
+      <div class="jm">AT·FV·RT · 에이전트 재현·초안, 사용자 확인</div>
+      <div class="jd">실패는 한 번 더 재현한 뒤 버그 이슈로 올린다. 이슈는 남에게 알림이 가므로 <b>사용자 확인을 먼저</b> 받는다.</div>
+      <div class="forks">
+        <div class="fork"><b>순서</b> 재현 → 웹이면 콘솔·네트워크 오류 줄 수집 → 이슈 초안 → 사용자 확인 → 등록 → <code>QA record &lt;폴더&gt; &lt;ID&gt; FAIL --issue &lt;주소&gt;</code></div>
+        <div class="fork"><b>재확인</b> 수정이 배포되면 <code>QA todo</code>의 FAIL 목록을 다시 돌린다(<a class="xref" href="#loop-c">되돌아가기 C</a>)</div>
+        <div class="fork"><b>이미지</b> GitHub CLI로는 이슈에 캡처를 못 붙인다. 이슈 화면에 끌어다 놓아 달라고 알린다</div>
+      </div>
+    </div></div>
+
+    <div class="jstep" id="s9" data-m="at fv rt"><div class="num">09</div><div>
+      <div class="jt">결과지</div>
+      <div class="jm">AT·FV·RT · 에이전트</div>
+      <div class="jd">기록과 캡처를 묶어 결과지를 만든다. 결과지 숫자가 <code>QA summary</code>와 같아야 끝이다.</div>
+      <div class="forks">
+        <div class="fork"><b>명령</b> <code>QA report &lt;폴더&gt;</code> → <code>report.html</code>(캡처가 들어간 한 파일)과 <code>report.md</code></div>
+        <div class="fork"><b>다시 볼 목록</b> 대체 근거·일부 확인·갈음은 결과지에 따로 모인다. 관문을 넘은 기록도 따로 보인다</div>
+        <div class="fork"><b>저장소에 남길 때</b> <code>report.md</code>·<code>tc.md</code>·<code>impact.md</code>·<code>evidence/</code>를 올린다. <code>report.html</code>은 캡처가 많으면 수 MB라 올리지 않는다</div>
+      </div>
+    </div></div>
+
+    <div class="jstep" id="s10" data-m="fv rt"><div class="num">10</div><div>
+      <div class="jt">결과 리뷰<span class="mnote">이 모드에는 없다</span></div>
+      <div class="jm">FV·RT · 에이전트 초안, 사용자 공유</div>
+      <div class="jd">결과지와 <b>다시 볼 목록</b>을 넘긴다. 갈음·대체 근거 동의는 03에서 받았으므로 여기서는 결과만 본다. 리뷰로 판정이 바뀌면 기록부터 고친다(<a class="xref" href="#loop-b">되돌아가기 B</a>).</div>
+      <div class="note neutral"><span class="lbl">혼자라면</span>사용자가 결과지와 다시 볼 목록을 직접 읽고 끝낸다</div>
+    </div></div>
+
+    <div class="jstep" id="s11" data-m="fv rt"><div class="num">11</div><div>
+      <div class="jt">다음 환경<span class="mnote">이 모드에는 없다</span></div>
+      <div class="jm">FV·RT · 사용자 배포, 에이전트 수행·원복</div>
+      <div class="jd">다음 환경은 <b>새 실행 폴더</b>를 만들어 04 계획부터 다시 돈다(<a class="xref" href="#loop-d">되돌아가기 D</a>). 이전 환경 결과로 대신할 TC는 갈음으로 적는다. <code>--shared</code> 환경이 끝나면 기준선 표로 원복을 점검한다.</div>
+      <div class="forks">
+        <div class="fork" data-f="rt"><b>RT 출시 후</b> 출시한 뒤 다시 볼 목록만 운영에서 확인하고, 회귀 목록의 「마지막 확인」을 고친다. 이번에 생긴 핵심 흐름은 목록에 더한다</div>
+      </div>
+    </div></div>
+
+  </div>
+</section>
+
+<!-- ===================== 되돌아가기 ===================== -->
+<section id="loops">
+  <div class="sec-kicker">GOING BACK</div>
+  <h2>되돌아가기 —<br>앞 단계로 다시 가는 네 경우</h2>
+  <p class="lead">테스트는 한 번에 끝까지 가지 않는다. TC가 바뀌거나, 판정이 바뀌거나, 버그가 고쳐지거나, 다음 환경으로 넘어가면 앞 단계로 돌아간다. 어느 경우든 <b>기록을 먼저 고치고 결과지는 나중에</b> 다시 만든다.</p>
+  <div class="elist">
+    <div class="erow" id="loop-a"><div class="lhs"><span class="idx">A</span><span class="ttl">TC가 바뀌면</span></div>
+      <div class="rhs">리뷰 반영·TC 추가·제외 → <a class="xref" href="#s4">04 계획</a>으로. <code>tc.md</code>를 고치고 <code>QA check</code>. 지운 TC의 기록은 지워지지 않고 「TC 문서에 없음」으로 집계에서만 빠진다. 필요한 데이터가 바뀌면 준비표도 고친다.</div></div>
+    <div class="erow" id="loop-b"><div class="lhs"><span class="idx">B</span><span class="ttl">판정이 바뀌면</span></div>
+      <div class="rhs">재판정·FAIL 철회·리뷰 반영 → <a class="xref" href="#s7">07 기록</a>으로. 새 판정을 이유와 함께 <code>QA record</code>로 다시 적는다. 앞 기록은 이력으로 남는다. 그다음 <code>QA report</code>. 결과지만 고치면 기록과 숫자가 어긋난다.</div></div>
+    <div class="erow" id="loop-c"><div class="lhs"><span class="idx">C</span><span class="ttl">버그가 고쳐지면</span></div>
+      <div class="rhs">→ <a class="xref" href="#s6">06 실행</a>으로. <code>QA todo</code>로 FAIL 목록을 뽑아 다시 돌리고 새 판정을 기록한다.</div></div>
+    <div class="erow" id="loop-d"><div class="lhs"><span class="idx">D</span><span class="ttl">다음 환경으로 넘어가면</span></div>
+      <div class="rhs">→ <a class="xref" href="#s4">04 계획</a>으로. 새 실행 폴더를 <code>QA init</code>으로 만들고 계획(준비표·기준선 표)부터 다시 한다. 끝나면 원복을 점검한다.</div></div>
+  </div>
+</section>
+
+<!-- ===================== 환경 ===================== -->
+<section id="envs">
+  <div class="sec-kicker">ENVIRONMENTS</div>
+  <h2>환경 —<br>할 수 있는 일이 다르다</h2>
+  <p class="lead">같은 TC라도 환경마다 할 수 있는 일이 다르다. 그래서 <b>판정 환경은 TC마다 02에서 정한다.</b> 첫 환경에서 전부 돌린 뒤 다시 나누면 같은 일을 두 번 한다.</p>
+  <div class="envs">
+    <div class="env"><div class="idx">개발 환경</div><div class="ttl">dev</div><ul>
+      <li>계정 만들기·지우기, 결제 테스트 모드처럼 데이터를 마음대로 바꾸는 TC</li>
+      <li>배치가 꺼져 있을 수 있다. 04 계획에서 수동 실행 방법을 확인한다</li>
+      <li>운영과 설정·데이터가 달라 화면이 다를 수 있다</li></ul></div>
+    <div class="env"><div class="idx">출시 전 확인</div><div class="ttl">staging</div><ul>
+      <li>새 코드를 운영과 비슷한 조건에서 본다. 이용자 화면 동작 확인</li>
+      <li>데이터를 남과 같이 쓰면 <code>--shared</code>로 실행 폴더를 만든다</li>
+      <li>다른 서버가 따로 배포되면 그 기능이 들어올 때까지 해당 TC는 기다린다</li></ul></div>
+    <div class="env"><div class="idx">운영 데이터가 섞인 환경</div><div class="ttl">--shared</div><ul>
+      <li>건드리기 전에 기준선 표: 원래 값·캡처·원복 방법</li>
+      <li>정해 둔 시험 계정·시험 데이터만 쓴다. 새 데이터는 이름 앞에 <code>[QA]</code></li>
+      <li>끝나면 기준선 표로 원복을 점검한다</li></ul></div>
+    <div class="env"><div class="idx">출시 뒤</div><div class="ttl">운영</div><ul>
+      <li>다시 볼 목록(대체 근거·일부 확인·갈음)만 1건씩 실제로 확인한다</li>
+      <li>RT면 회귀 목록의 「마지막 확인」을 고친다</li>
+      <li>실제 이용자에게 영향이 가는 조작은 하지 않는다</li></ul></div>
+  </div>
+  <div class="callout warn"><span class="lbl">운영·공유 데이터에서 하지 않는 것</span>결제·환불·구독 기간 조작(0원 주문도 기록이 남는다), 계정 생성·삭제, 남의 계정 본인인증, 실제 이용자에게 가는 알림·메시지·메일 발송, 전체 이용자에게 걸리는 설정 변경, 정해 둔 시험 데이터 밖의 데이터 수정.</div>
+</section>
+
+<!-- ===================== 사람이 하는 일 ===================== -->
+<section id="human">
+  <div class="sec-kicker">HUMAN GATES</div>
+  <h2>사람이 하는 일 —<br>에이전트가 대신하지 않는다</h2>
+  <p class="lead">대부분 되돌리기 어렵거나 다른 사람에게 나가는 일이다. 나머지는 에이전트가 한다. 사용자에게 부탁할 것은 그날 필요한 것을 모아 <b>한 번에</b> 요청하고, 부탁한 뒤 「했나요?」 묻지 않고 화면으로 확인한다.</p>
+  <div class="tblwrap"><table class="tbl">
+    <thead><tr><th>단계</th><th>일</th><th>이유</th></tr></thead>
+    <tbody>
+      <tr><td class="nw">01 · 04</td><td><b>영향 범위 표·데이터 준비표 확인</b></td><td>무엇을 어디까지 볼지 정하는 판단이다</td></tr>
+      <tr><td class="nw">02</td><td><b>「코드 추정」 기대 결과 확인</b></td><td>코드가 틀리면 TC도 같이 틀린다</td></tr>
+      <tr><td class="nw">03 · 10</td><td><b>리뷰 요청·결과 공유 전송, 갈음·대체 근거 동의</b></td><td>다른 사람에게 나가는 글이고, 판정 기준을 합의하는 일이다</td></tr>
+      <tr><td class="nw">05</td><td><b>운영·남의 계정 로그인, 결제, 인증번호 입력</b></td><td>비밀번호와 돈은 에이전트가 넣지 않는다. 사용자가 맡긴 테스트 계정은 예외다</td></tr>
+      <tr><td class="nw">06</td><td><b>남의 기기로 받는 확인, 애매한 판정</b></td><td>그 기기를 에이전트가 만질 수 없다. 기준이 문서에 없다</td></tr>
+      <tr><td class="nw">08</td><td><b>버그 이슈 등록 승인, 이슈에 캡처 첨부</b></td><td>남에게 알림이 간다. CLI로는 이미지를 못 붙인다</td></tr>
+      <tr><td class="nw">11</td><td><b>다음 환경 배포</b></td><td>배포 일정과 권한이 걸린다</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ===================== 자주 막히는 곳 ===================== -->
+<section id="pains">
+  <div class="sec-kicker">FRICTION</div>
+  <h2>자주 막히는 곳 —<br>열 가지와 해결 방향</h2>
+  <p class="lead">실제 프로젝트 테스트에서 시간이 새거나 결과가 뒤집힌 곳을 골랐다. 해결 방향은 앞 탭들과 <code>qa-flow</code> 스킬에 반영돼 있다. 「보기」의 <b>자주 막히는 곳 표시</b>를 켜면 지도와 단계에도 나타난다.</p>
+  <div class="tblwrap"><table class="tbl">
+    <thead><tr><th>#</th><th>단계</th><th>문제</th><th>해결 방향</th></tr></thead>
+    <tbody>
+      <tr id="pain-1"><td><b>1</b></td><td class="nw"><a class="xref" href="#s1">01 영향 범위</a></td><td>기획 문서만 보고 TC를 써서, 같은 코드·데이터를 쓰는 다른 기능을 놓쳤다</td><td>TC 전에 코드·이슈를 따라가는 영향 범위 표. <a class="xref" href="#gate-plan">계획 관문</a>이 표 없이 기록하는 것을 막는다</td></tr>
+      <tr id="pain-2"><td><b>2</b></td><td class="nw"><a class="xref" href="#s4">04 계획</a></td><td>판정 환경을 안 정하고 첫 환경에서 다 돌린 뒤 다시 나눴다. 데이터는 수행 중 하나씩 부탁했다</td><td>TC마다 환경·데이터·대기 시간을 적는다. 준비표로 부탁을 한 번에 묶는다</td></tr>
+      <tr id="pain-3"><td><b>3</b></td><td class="nw"><a class="xref" href="#s4">04 계획</a></td><td>배치·24시간 TC의 대상 조건을 몰라, 기다려도 판정할 수 없는 데이터를 만들었다</td><td>배치 대상 조건을 코드로 확인하고 데이터를 맞춘다. 세팅 직후 화면에 대상 표시가 떴는지 본다</td></tr>
+      <tr id="pain-4"><td><b>4</b></td><td class="nw"><a class="xref" href="#s5">05 데이터</a></td><td>한 브라우저 프로필에서 계정을 바꿔 가며 확인하다 계정이 섞였다. 로그인할 때마다 사람을 기다렸다</td><td>계정 하나에 프로필 하나. 테스트 계정 로그인은 저장소 밖 파일에서 스크립트가 한다</td></tr>
+      <tr id="pain-5"><td><b>5</b></td><td class="nw"><a class="xref" href="#s5">05 데이터</a></td><td>운영·공유 데이터를 건드리고 원래 값을 몰라 원복하지 못했다</td><td>기준선 표, 하지 않는 것 목록, <code>[QA]</code> 이름 표시. <a class="xref" href="#gate-shared">공유 데이터 관문</a>이 경고한다</td></tr>
+      <tr id="pain-6"><td><b>6</b></td><td class="nw"><a class="xref" href="#s6">06 실행</a></td><td>스크립트가 확인 단계를 건너뛰고 통과로 나왔다</td><td>첫 실행은 화면과 대조해 검수하고 <code>--checked</code>로 적는다. <a class="xref" href="#gate-script">스크립트 검수 관문</a></td></tr>
+      <tr id="pain-7"><td><b>7</b></td><td class="nw"><a class="xref" href="#s6">06 실행</a></td><td>사용자가 띄운 크롬에 붙은 스크립트가 탭을 열 때마다 창을 맨 앞으로 끌어와 사용자 작업을 끊었다</td><td>탭을 뒤에서 연다(<code>Target.createTarget</code>의 <code>background</code>). 창을 앞으로 부르는 명령을 쓰지 않는다</td></tr>
+      <tr id="pain-8"><td><b>8</b></td><td class="nw"><a class="xref" href="#s6">06 실행</a></td><td>장비별(웹·폰·관리자 화면)로 나눈 세션끼리 데이터가 엇갈렸다. 같은 기록을 두 곳에서 써서 덮였다</td><td>계정별로 세션을 나눈다. 기록은 메인 세션 한 곳에서만 한다</td></tr>
+      <tr id="pain-9"><td><b>9</b></td><td class="nw"><a class="xref" href="#s7">07 기록</a></td><td>대체 근거로 판정하거나 일부만 본 것을 PASS로 적어 리뷰에서 내려갔다</td><td>판정 등급으로 나눈다. <a class="xref" href="#gate-grade">등급 관문</a>이 어긋난 조합을 막는다. 동의가 필요한 건은 03에서 먼저 받는다</td></tr>
+      <tr id="pain-10"><td><b>10</b></td><td class="nw">전 단계</td><td>인계서로 이어 간 세션이 스킬을 부르지 않고, 인계서에 복사된 옛 명령만 따랐다. 스킬을 고쳐도 반영되지 않았다</td><td>인계서 맨 위에 「이 작업은 <code>qa-flow</code> 스킬로 진행한다」를 고정한다. 인계서에는 상태만 적고 명령은 위치만 적는다</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<footer>
+  출처 — <code>plugins/qa-flow/skills/qa-flow/SKILL.md</code>(실행 순서 정본) · <code>references/impact-analysis.md</code> · <code>references/test-cases.md</code> · <code>references/execution.md</code> · <code>references/recording.md</code> · <code>references/handoff.md</code> · <code>scripts/qa.py</code><br>
+  <a href="https://github.com/mochunab/agent-toolkit/tree/main/plugins/qa-flow">github.com/mochunab/agent-toolkit · qa-flow</a> · MIT
+</footer>
+</main>
+
+<script>
+  const reduceMotion=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  document.querySelectorAll('section').forEach(s=>{s.setAttribute('role','tabpanel');s.setAttribute('tabindex','-1');});
+  const tabs=[...document.querySelectorAll('.tab')];
+  function activate(t,focusPanel,target){
+    tabs.forEach(x=>{x.classList.remove('active');x.setAttribute('aria-selected','false');});
+    document.querySelectorAll('section').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');t.setAttribute('aria-selected','true');
+    const sec=document.getElementById(t.dataset.t);sec.classList.add('active');
+    if(target){target.scrollIntoView({behavior:reduceMotion?'auto':'smooth',block:'start'});}
+    else window.scrollTo({top:0,behavior:reduceMotion?'auto':'smooth'});
+    if(focusPanel)sec.focus({preventScroll:true});
+    updateProgress();
+  }
+  tabs.forEach((t,i)=>{
+    t.onclick=()=>activate(t,false);
+    t.onkeydown=e=>{let n=null;
+      if(e.key==='ArrowRight')n=tabs[(i+1)%tabs.length];
+      else if(e.key==='ArrowLeft')n=tabs[(i-1+tabs.length)%tabs.length];
+      else if(e.key==='Home')n=tabs[0];else if(e.key==='End')n=tabs[tabs.length-1];
+      if(n){e.preventDefault();activate(n,false);n.focus();}};
+  });
+  // 지도 네모 → 열한 단계 탭의 해당 단계
+  document.querySelectorAll('.map a').forEach(a=>{
+    a.addEventListener('click',e=>{e.preventDefault();
+      const target=document.querySelector(a.getAttribute('href'));
+      activate(tabs.find(t=>t.dataset.t==='steps'),false,target);});
+  });
+  // 보기: 전체·AT만·FV만·RT만 / 자주 막히는 곳
+  document.querySelectorAll('.mode button').forEach(b=>b.addEventListener('click',()=>{
+    document.body.dataset.mode=b.dataset.mode;
+    document.querySelectorAll('.mode button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.mode===b.dataset.mode?'true':'false'));
+  }));
+  document.querySelectorAll('.painbtn').forEach(b=>b.addEventListener('click',()=>{
+    const on=!document.body.classList.contains('showpain');
+    document.body.classList.toggle('showpain',on);
+    document.querySelectorAll('.painbtn').forEach(x=>{x.setAttribute('aria-pressed',on?'true':'false');
+      x.textContent=on?'자주 막히는 곳 숨기기':'자주 막히는 곳 표시';});
+  }));
+  // 본문 상호 참조 → 해당 탭으로 가서 그 칸을 잠깐 강조
+  document.addEventListener('click',e=>{
+    const a=e.target.closest('a.xref'); if(!a) return;
+    const target=document.querySelector(a.getAttribute('href')); if(!target) return;
+    e.preventDefault();
+    const sec=target.tagName==='SECTION'?target:target.closest('section');
+    const tab=tabs.find(t=>t.dataset.t===sec.id);
+    activate(tab,false,target.tagName==='SECTION'?null:target);
+    if(target.tagName!=='SECTION'){target.classList.remove('flash');void target.offsetWidth;target.classList.add('flash');}
+  });
+  const bar=document.getElementById('progress');
+  function updateProgress(){const h=document.documentElement;const max=h.scrollHeight-h.clientHeight;
+    bar.style.width=(max>0?(h.scrollTop/max)*100:0)+'%';}
+  addEventListener('scroll',updateProgress,{passive:true});addEventListener('resize',updateProgress,{passive:true});updateProgress();
+</script>
+</body>
+</html>
