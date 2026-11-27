@@ -42,6 +42,12 @@
       "source": "./plugins/plain-writer",
       "description": "Write or polish Korean text people will read (messages, emails, notices, reports) so it is short, clear and conclusion-first.",
       "version": "0.1.0"
+    },
+    {
+      "name": "qa-flow",
+      "source": "./plugins/qa-flow",
+      "description": "End-to-end QA flow: acceptance (AT), full verification (FV) and regression (RT) tests, impact analysis without a PRD, sourced test cases, scripts-first execution, honest verdict grades and a result report.",
+      "version": "0.1.0"
     }
   ]
 }
