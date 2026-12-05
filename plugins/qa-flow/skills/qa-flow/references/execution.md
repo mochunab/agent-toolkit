@@ -37,7 +37,7 @@
 | 대상 | 도구 |
 |---|---|
 | 웹 | Playwright |
-| 모바일 앱 | Maestro(안드로이드·iOS), 안드로이드는 adb |
+| 모바일 앱 | Maestro(안드로이드 실물·에뮬레이터, iOS 시뮬레이터). 실물 아이폰은 Maestro 공식 지원이 없다(2026-12 기준) |
 | API | HTTP 요청 스크립트, 기존 테스트 러너 |
 
 - **첫 실행 검수**: 스크립트를 처음 돌릴 때 한 번 화면과 대조한다. 기대 결과를 정말 확인하는지, 확인 단계가 건너뛰어지지 않는지 본다. 검수했으면 기록할 때 `--checked`를 붙인다
@@ -46,7 +46,7 @@
 
 ### 에이전트가 직접 볼 때
 
-스크립트로 못 만드는 TC만이다. 쓸 수 있는 브라우저 자동화 도구(Playwright MCP, Chrome DevTools MCP 등)나 앱 조작 도구를 쓴다.
+스크립트로 못 만드는 TC만이다. 웹은 쓸 수 있는 브라우저 자동화 도구(Playwright MCP, Chrome DevTools MCP 등)를 쓴다. 폰 앱은 mobile-mcp가 기본이다. 아래 「실물 폰을 직접 조작할 때」를 본다.
 
 - 판정한 그 자리에서 캡처한다: `evidence/<ID>.png`, 여러 장이면 `<ID>-2.png`. 나중에 다시 찍지 않는다
 - 이름·전화번호·이메일 같은 개인정보는 가린 뒤 저장한다
@@ -97,6 +97,34 @@ async function bgPage(browser, context = browser.contexts()[0]) {
 - 자동 캡처·트레이스(`screenshot: 'on'`, `trace`)를 끈다. 붙은 컨텍스트의 **모든 탭**, 곧 주인의 탭까지 찍는다. 증거는 시험 탭에서 `page.screenshot()`으로만 남긴다. 이미 찍혔으면 바로 지운다
 - 저장소는 시험 주소만 지운다: `Storage.clearDataForOrigin`(시험 origin), `context.clearCookies({ domain: '<시험 도메인>' })`. 조건 없는 `clearCookies()`·`clearPermissions()`는 쓰지 않는다
 - `baseURL`은 직접 만들지 않은 컨텍스트에 적용되지 않는다. `goto`에 전체 주소를 준다
+
+### 실물 폰을 직접 조작할 때 (mobile-mcp)
+
+[mobile-mcp](https://github.com/mobile-next/mobile-mcp)는 안드로이드와 아이폰(실물·에뮬레이터·시뮬레이터)을 같은 도구로 다룬다. 화면 캡처, 화면 요소 목록, 누르기·밀기·글자 입력, 앱 실행, 주소 열기, 기기 로그, 화면 녹화를 한다.
+
+```bash
+claude mcp add mobile-mcp --scope user -- npx -y @mobilenext/mobile-mcp@latest
+```
+
+**연결**
+
+- 안드로이드: `adb devices`에 폰이 `device`로 보이면 된다. 폰에서 USB 디버깅을 허락한다
+- 아이폰: 전체 Xcode, 개발자 모드, 「이 컴퓨터 신뢰」가 필요하다. 폰 안에 mobilecli 에이전트를 서명해 설치한다(`mobilecli agent install --device <UDID> --provisioning-profile <프로필>`). 프로필의 번들 ID는 `com.mobilenext.devicekit-iosUITests.xctrunner`로 끝나야 한다. Xcode에서 그 번들 ID로 앱을 한 번 빌드하면 프로필이 생긴다. 설치 뒤 폰의 「VPN 및 기기 관리」에서 개발자 앱을 신뢰한다. 이 일은 사람이 한다
+- 무료 Apple 계정 프로필은 7일 뒤 만료된다. 만료되면 프로필을 다시 받고 에이전트를 다시 설치한다
+- 다른 프로그램(직접 띄운 WebDriverAgent 포트 연결 등)이 에이전트 포트를 잡고 있으면 캡처가 실패한다(2026-12, mobilecli 1.0.25: 「failed to parse screenshot response」)
+
+**조작**
+
+- 매번 `mobile_list_available_devices`로 기기가 `online`인지 보고, `mobile_take_screenshot`으로 지금 화면을 본다. 잠금 화면이면 사람에게 해제를 부탁한다
+- 누를 곳은 `mobile_list_elements_on_screen`의 좌표를 우선 쓴다. 스크린샷 좌표를 쓰면 도구가 알려 주는 배율을 곱한다
+- 한 번 누르고 다시 캡처해 확인한다. 연달아 누르지 않는다
+- 증거 캡처는 판정한 그 화면에서 `evidence/<ID>.png`로 남긴다
+
+**폰 주인의 것을 건드리지 않는다**
+
+- 폰에서 주소를 열면 폰의 **기본 브라우저**에서 열린다. Safari라고 가정하지 않는다(2026-12 실측: 기본 브라우저가 크롬인 아이폰)
+- 연 탭은 끝날 때 닫는다. 시작 전과 끝난 뒤 브라우저 탭 수를 세어 맞춘다. 주인의 탭은 닫지 않는다
+- 결제·보내기·요청·승인 버튼은 누르지 않는다. 그 화면까지 가서 멈추고 사람에게 넘긴다
 
 ### 나눠 돌릴 때
 

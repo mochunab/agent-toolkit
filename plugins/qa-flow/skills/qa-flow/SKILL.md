@@ -39,7 +39,7 @@ description: Use when the user wants to test a feature or a release end to end �
   - 대상: 브랜치·PR·커밋 범위, 또는 기능 설명
   - 문서: PRD·이슈·디자인이 있나
   - 환경: 이름(개발·스테이징·운영)과, 그 환경 데이터가 운영 데이터이거나 남과 같이 쓰는 데이터인가
-  - 도구: 브라우저 자동화, Playwright, Maestro, 실물폰, `gh`(GitHub CLI) 중 쓸 수 있는 것
+  - 도구: 브라우저 자동화, Playwright, Maestro, 실물폰 조작(mobile-mcp), `gh`(GitHub CLI) 중 쓸 수 있는 것
 - 실행 폴더를 만든다. 프로젝트 안 `qa/<날짜>-<기능>/`을 권한다
 
 ```bash

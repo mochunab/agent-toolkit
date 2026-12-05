@@ -441,7 +441,7 @@
       <div class="jm">AT·FV·RT · 스크립트·에이전트 판정, 사용자는 애매한 판정</div>
       <div class="jd">반복할 TC는 <b>스크립트가 기본</b>이다. 스크립트는 첫 실행 때 한 번 화면과 대조해, 기대 결과를 정말 확인하는지 검수한 뒤 판정에 쓴다. 판정한 자리에서 캡처한다(<code>evidence/&lt;ID&gt;.png</code>).</div>
       <div class="forks">
-        <div class="fork"><b>스크립트</b> 웹 Playwright, 앱 Maestro·adb, API는 HTTP 요청. 확인 단계가 건너뛰어진 「통과」는 PASS가 아니다</div>
+        <div class="fork"><b>스크립트</b> 웹 Playwright, 앱 Maestro, API는 HTTP 요청. 스크립트로 못 만드는 폰 확인은 mobile-mcp로 에이전트가 한다. 확인 단계가 건너뛰어진 「통과」는 PASS가 아니다</div>
         <div class="fork"><b>에이전트</b> 눈으로만 판정되는 화면 배치·겹침, 여러 이용자 화면을 오가는 흐름, 선택자(화면 요소를 찾는 이름표)가 없는 화면</div>
         <div class="fork"><b>사람</b> 결제창, 남의 기기로 받는 확인, 맡기지 않은 비밀번호·인증번호</div>
         <div class="fork"><b>나눠 돌리기</b> 계정(이용자 역할)마다 세션 하나가 끝까지 맡는다. 장비별로 나누지 않는다</div>

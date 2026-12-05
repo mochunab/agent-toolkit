@@ -49,7 +49,7 @@
 
 - Claude Code 또는 스킬 폴더를 읽는 에이전트(Codex 등)
 - Python 3.9 이상. `qa.py`는 표준 라이브러리만 쓴다
-- 있으면 쓰는 것: `git`(영향 범위 조사), `gh`(이슈·PR 조회, 버그 등록), Playwright(웹 스크립트), Maestro·adb(앱 스크립트), 브라우저 자동화 MCP(에이전트 직접 확인)
+- 있으면 쓰는 것: `git`(영향 범위 조사), `gh`(이슈·PR 조회, 버그 등록), Playwright(웹 스크립트), Maestro(앱 스크립트), [mobile-mcp](https://github.com/mobile-next/mobile-mcp)(안드로이드·아이폰 실물폰을 에이전트가 직접 확인), 브라우저 자동화 MCP(웹을 에이전트가 직접 확인)
 
 다른 QA 플러그인이나 테스트 관리 서비스에 기대지 않는다. 기록과 결과지는 프로젝트 안 실행 폴더에 파일로 남는다.
 
