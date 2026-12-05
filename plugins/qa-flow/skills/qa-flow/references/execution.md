@@ -73,6 +73,31 @@ async function bgPage(browser, context = browser.contexts()[0]) {
 
 새 창이 뜨는 일 자체를 없애려면 크롬을 화면 없이(headless) 띄운다. 다만 일부 로그인(구글 계정 등)은 화면 없는 브라우저를 막는다.
 
+연 탭은 끝날 때 닫고, 자동 캡처·트레이스는 끈다. 사용자의 탭까지 찍힌다. 아래 「실물 안드로이드 폰」의 탭·데이터 규칙이 여기에도 그대로 적용된다.
+
+### 실물 안드로이드 폰의 크롬에 붙을 때 (adb)
+
+폰의 크롬은 폰 주인이 쓰는 브라우저다. 주인의 탭·로그인·방문 기록이 그대로 있다. 시험이 끝나면 폰이 시작 전과 같아야 한다.
+
+**연결**
+
+- `adb forward tcp:<포트> localabstract:chrome_devtools_remote` 뒤 Playwright `chromium.connectOverCDP('http://127.0.0.1:<포트>')`로 붙는다. Playwright의 `_android.launchBrowser()`는 크롬 버전에 따라 빈 탭에서 멈춘다(2026-12, 크롬 158)
+- 폰이 맥의 시험 서버를 `localhost`로 보게 `adb reverse tcp:<포트> tcp:<포트>`를 포트마다 건다. 앱이 다른 포트(로그인 대역 서버 등)로 넘기면 그 포트도 건다. 못 걸면 그 TC는 「갈음」으로 둔다
+- 폰이 잠겨 있으면 크롬이 멈춘다. 잠금 해제는 사람이 한다. 시작 전에 `adb shell dumpsys window | grep isKeyguardShowing`이 `false`인지 본다
+
+**탭 — 연 것은 반드시 닫는다**
+
+- `page.close()`는 안드로이드 크롬에서 탭을 닫지 않는다. 테스트마다 빈 탭이 남아 한 번에 수십 개가 쌓인다(2026-12 실측: 51개)
+- 탭은 크롬의 닫기 주소로 닫는다. 탭을 열 때 `Target.getTargetInfo`로 `targetId`를 받아 두고, 끝날 때(실패해도) `GET http://127.0.0.1:<포트>/json/close/<targetId>`를 부른다
+- 실행이 끝나면 `/json/list`를 다시 읽어 남은 탭을 정리한다. 닫는 것은 `about:blank`와 시험 주소(시험 서버 포트)뿐이다. 주인의 탭은 닫지 않는다
+- 시작 전과 끝난 뒤 탭 수를 센다. 늘었으면 위 정리를 돌리고 사용자에게 알린다. 실행을 중간에 멈췄을 때도 같다
+
+**주인의 데이터를 건드리지 않는다**
+
+- 자동 캡처·트레이스(`screenshot: 'on'`, `trace`)를 끈다. 붙은 컨텍스트의 **모든 탭**, 곧 주인의 탭까지 찍는다. 증거는 시험 탭에서 `page.screenshot()`으로만 남긴다. 이미 찍혔으면 바로 지운다
+- 저장소는 시험 주소만 지운다: `Storage.clearDataForOrigin`(시험 origin), `context.clearCookies({ domain: '<시험 도메인>' })`. 조건 없는 `clearCookies()`·`clearPermissions()`는 쓰지 않는다
+- `baseURL`은 직접 만들지 않은 컨텍스트에 적용되지 않는다. `goto`에 전체 주소를 준다
+
 ### 나눠 돌릴 때
 
 - 계정(이용자 역할)마다 세션 하나가 그 계정의 흐름을 끝까지 맡는다. 장비별(웹·폰·관리자 화면)로 나누면 세션끼리 데이터가 엇갈린다

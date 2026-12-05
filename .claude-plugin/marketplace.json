@@ -47,7 +47,7 @@
       "name": "qa-flow",
       "source": "./plugins/qa-flow",
       "description": "End-to-end QA flow: acceptance (AT), full verification (FV) and regression (RT) tests, impact analysis without a PRD, sourced test cases, scripts-first execution, honest verdict grades and a result report.",
-      "version": "0.1.0"
+      "version": "0.1.1"
     }
   ]
 }
