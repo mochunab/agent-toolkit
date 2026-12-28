@@ -1,0 +1,5 @@
+# Python 3.11+ 권장. GPU·PyTorch·생성형 인페인팅 모델 없이 CPU만으로 동작한다.
+numpy>=1.26,<3
+opencv-python>=4.9
+pillow>=9.5
+scipy>=1.11
