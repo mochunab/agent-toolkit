@@ -11,6 +11,13 @@
       "name": "agent-toolkit",
       "source": "./",
       "description": "Aside connection checks and browser workflows for coding agents.",
+      "version": "0.1.0",
+      "skills": ["./skills/aside-browser"]
+    },
+    {
+      "name": "3d-qa",
+      "source": "./skills/3d-qa",
+      "description": "OpenCV visual QA for 3D modeling: silhouette IoU against a reference image, before/after heatmaps and regression warnings from rendered images.",
       "version": "0.1.0"
     },
     {
