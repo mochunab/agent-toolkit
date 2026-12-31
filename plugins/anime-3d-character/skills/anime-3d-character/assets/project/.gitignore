@@ -1,0 +1,11 @@
+refs/
+guide/
+out/
+preview/
+body/fitted*/
+plates/
+jobs/
+painted/
+__pycache__/
+.raster.dylib
+.DS_Store

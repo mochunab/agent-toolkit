@@ -1,0 +1,30 @@
+{
+ "name": "anime01",
+ "sheet": "refs/sheet.jpg",
+ "face_front": "refs/face/front_hair.jpg",
+ "sheet_px": {
+  "size": [1344, 756],
+  "chin_y": 136,
+  "sole_y": 718,
+  "front_x": 286,
+  "side_axis_x": 662,
+  "side_chin_x": 690,
+  "back_x": 1040,
+  "per_metre": 396.6
+ },
+ "body": {
+  "dir": "body/fitted",
+  "chin_y": 1.4676,
+  "chin_z": 0.0623,
+  "fit": {"heightCm": 170, "frame": 0.89, "shoulder": 0.92, "glutes": 0.8, "arm": 1.05, "hand": 0.88, "waist": 0.98, "breast": 1.0, "pelvis": 0.82, "leg": 1.12, "thighWidth": 0.94, "kneeWidth": 1.02, "shinWidth": 1.04, "ankleWidth": 1.07}
+ },
+ "hand_scale": 1.26,
+ "covered": {"torso": [1.156, 1.425], "arm": 1.19, "long_sock": 0.648, "short_sock": 0.273},
+ "paint": {
+  "face": "same eyes with thick dark-brown lashes and layered amber irises",
+  "hair": "neutral glossy black with soft charcoal gradients, long tapering strand lines that follow each lock, darker overlaps between locks, one band of irregular broken pale-grey zigzag highlights around the crown exactly like the second image, a few soft thin highlights lower down, mint-teal inner hair with fine darker strand lines",
+  "hair_body": "neutral glossy black with long tapering strand lines and a few soft highlights",
+  "hair_back": "every lock is black, there is no mint at all",
+  "clothes": "Jacket: soft two-step cel shading with natural cloth folds in the sleeves, body and cuffs, charcoal yoke, fine seams. Skirt: neutral charcoal, crisp pleats with a clear shadow side on each pleat. Socks and shoes: woven ribs, panels, stitching and laces as in the second image."
+ }
+}

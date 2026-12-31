@@ -1,0 +1,87 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>@@NAME@@</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#a7b5bc;font:15px -apple-system,"Apple SD Gothic Neo",sans-serif;color:#26252b}
+canvas{width:100%;height:100%;display:block;cursor:grab;touch-action:none}canvas.on{cursor:grabbing}
+div{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px}nav{display:flex;flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box;gap:6px;padding:6px;background:#fff;border-radius:12px;box-shadow:0 2px 12px #0002}
+button{font:inherit;border:0;border-radius:8px;padding:9px 14px;background:none;color:inherit;cursor:pointer;white-space:nowrap}button:hover{background:#eef2f2}button[aria-pressed=true]{background:#26252b;color:#fff}
+p{position:fixed;left:20px;top:16px;margin:0;color:#26252b;opacity:.75}
+</style>
+<canvas></canvas><p>끌기: 돌리기 · 휠/두 손가락: 확대 · 오른쪽 버튼 또는 Shift+끌기: 옮기기</p>
+<div><nav aria-label="표정"><button data-m="calm" aria-pressed="true">기본</button><button data-m="smile">미소</button><button data-m="laugh">웃음</button><button data-m="surprise">놀람</button><button data-m="sad">슬픔</button><button data-m="angry">화남</button><button data-m="pout">삐짐</button><button data-m="wink">윙크</button><button id="blink" aria-pressed="true">눈 깜빡임</button><button id="talk" aria-pressed="false">말하기</button></nav>
+<nav aria-label="화면과 동작"><button data-v="full">전신</button><button data-v="face">얼굴</button><button data-v="side">옆</button><button data-v="back">뒤</button><button id="spin" aria-pressed="false">자동 회전</button><button id="light" aria-pressed="false">입체 조명</button><button id="ground">배경 밝기</button><button id="wind" aria-pressed="true">바람</button><button id="look" aria-pressed="true">고개 움직임</button><button id="walk" aria-pressed="false">걷기</button><button id="wave" aria-pressed="false">손 흔들기</button></nav></div>
+<script>const GLB="@@GLB@@";</script>
+<script>@@RIG@@</script>
+<script>
+const say=t=>document.querySelector("p").textContent=t, cv=document.querySelector("canvas"), gl=cv.getContext("webgl2",{antialias:true});
+const GROUNDS=["#a7b5bc","#e6ecec","#4a545e"],GROUND=GROUNDS[0];let ground;
+const DO={look:1,walk:0,wave:0,blink:1,talk:0};let mood="calm";      // what she is asked to do; pose and face follow smoothly
+const VIEWS={full:[0,.03,[0,.87,0],2.15],face:[0,0,[0,1.5,0],.62],side:[Math.PI/2,0,[0,.87,0],2.15],back:[Math.PI,.03,[0,.87,0],2.15]};
+const none=null,INK={Connected_skin:[.56,.37,.34],cloth:[.42,.38,.42],hair:none,mint:none,wisps:none,clip:none};for(const k of["Sclera","Iris","Pupil","Catchlight","Lashes","Brows","Mouth","Teeth","Tongue","Lipline","Socket","Lidline"])for(const e of["","_L","_R"])INK[k+e]=none;      // outline: the paint times this colour
+/** Head to shoes between the text at the top and the buttons at the bottom, whatever the window: [what is looked at, metres from top to bottom of the picture]. */
+const fit=()=>{const h=cv.clientHeight,top=48,room=Math.max(120,document.querySelector("div").getBoundingClientRect().top-14-top),z=Math.min(4,Math.max(1.82*h/room,.95*h/cv.clientWidth));return[[0,.87-(h/2-top-room/2)/h*z,0],z]};let whole=true;      // whole: she is shown in full, so a new window size fits her again
+addEventListener("resize",()=>{if(whole){[at,size]=fit();goal=null;dirty=true}});
+let yaw=0,pitch=.03,at=[0,.87,0],size=2.15,lit=0,spin=false,parts=[],dirty=true,goal=null;
+const VS=`#version 300 es
+in vec3 p;in vec3 n;in vec2 t;in uvec4 j;in vec4 w;uniform mat4 M;uniform highp sampler2D B;uniform vec3 ink;out vec3 N;out float hand;centroid out vec2 T;
+void main(){mat3x4 S=mat3x4(0.);for(int i=0;i<4;i++)for(int k=0;k<3;k++)S[k]+=w[i]*texelFetch(B,ivec2(k,int(j[i])),0);N=n*mat3(S);T=t;hand=smoothstep(.985,.90,p.y)*step(.24,abs(p.x));gl_Position=M*vec4(vec4(p,1.)*S,1.);
+  if(ink.x>0.){vec2 d=(M*vec4(N,0.)).xy*ink.yz;gl_Position.xy+=d/(length(d)+1e-6)*ink.x/ink.yz*gl_Position.w;gl_Position.z+=.0006*gl_Position.w;}}`;      // ink: line width and half the picture size, in pixels
+const FS=`#version 300 es
+precision highp float;in vec3 N;in float hand;centroid in vec2 T;uniform sampler2D S;uniform vec3 L;uniform float lit;uniform vec4 tint;uniform float skin;out vec4 o;
+void main(){vec3 c=texture(S,T).rgb;float d=dot(normalize(N)*(gl_FrontFacing?1.:-1.),L);if(skin>0.)c*=mix(vec3(1),vec3(.95,.83,.80),hand*smoothstep(.70,.35,d));o=vec4(c*mix(1.,.72+.36*smoothstep(-.4,.8,d),lit),1.);if(tint.a>0.)o=vec4(c*tint.rgb,1.);}`;
+async function start(){
+  if(!gl)throw Error("WebGL2 없음");
+  const b=(await (await fetch("data:application/octet-stream;base64,"+GLB)).arrayBuffer()),d=new DataView(b),jl=d.getUint32(12,true),J=JSON.parse(new TextDecoder().decode(new Uint8Array(b,20,jl))),base=28+jl;
+  const sh=(k,s)=>{const x=gl.createShader(k);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(x));return x},P=gl.createProgram();
+  gl.attachShader(P,sh(gl.VERTEX_SHADER,VS));gl.attachShader(P,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(P);gl.useProgram(P);
+  const span=i=>{const a=J.accessors[i],v=J.bufferViews[a.bufferView];return[a,v,base+(v.byteOffset||0)+(a.byteOffset||0)]},LEN={SCALAR:1,VEC2:2,VEC3:3,VEC4:4},B={5121:1,5123:2,5125:4,5126:4};
+  const load=(i,target)=>{const[a,,o]=span(i);gl.bindBuffer(target,gl.createBuffer());gl.bufferData(target,new Uint8Array(b,o,a.count*LEN[a.type]*B[a.componentType]),gl.STATIC_DRAW);return a};
+  for(const m of J.meshes)for(const q of m.primitives){const va=gl.createVertexArray();gl.bindVertexArray(va);
+    let pos;for(const[k,s]of[["POSITION","p"],["NORMAL","n"],["TEXCOORD_0","t"],["JOINTS_0","j"],["WEIGHTS_0","w"]]){const a=load(q.attributes[k],gl.ARRAY_BUFFER),l=gl.getAttribLocation(P,s);if(s==="p")pos=gl.getParameter(gl.ARRAY_BUFFER_BINDING);gl.enableVertexAttribArray(l);s==="j"?gl.vertexAttribIPointer(l,4,a.componentType,0,0):gl.vertexAttribPointer(l,LEN[a.type],a.componentType,false,0,0)}
+    const a=load(q.indices,gl.ELEMENT_ARRAY_BUFFER);parts.push({va,pos,n:a.count,k:a.componentType,two:J.materials[q.material].doubleSided,ink:INK[m.name]===undefined?INK.cloth:INK[m.name],skin:+(m.name==="Connected_skin")})}
+  const v=J.bufferViews[J.images[0].bufferView],bmp=await createImageBitmap(new Blob([new Uint8Array(b,base+(v.byteOffset||0),v.byteLength)],{type:J.images[0].mimeType}),{colorSpaceConversion:"none",...(gl.getParameter(gl.MAX_TEXTURE_SIZE)<8192?{resizeWidth:4096,resizeHeight:4096}:{})});
+  gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,bmp);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAX_LEVEL,3);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+  const an=gl.getExtension("EXT_texture_filter_anisotropic");if(an)gl.texParameterf(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,8);
+  const rig=HairRig(J,i=>{const v=J.bufferViews[i];return new Int8Array(b,base+v.byteOffset,v.byteLength)});window.rig=rig;rig.wind.on=1;
+  const shapes=Face.Mesh(J,(i,K)=>{const v=J.bufferViews[i];return new K(b,base+(v.byteOffset||0),v.byteLength/4)}),face=w=>{for(const m of shapes.apply(w)){gl.bindBuffer(gl.ARRAY_BUFFER,parts[m.i].pos);gl.bufferSubData(gl.ARRAY_BUFFER,0,m.now)}};
+  gl.uniform1i(gl.getUniformLocation(P,"B"),1);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+  const upload=m=>gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,3,rig.count,0,gl.RGBA,gl.FLOAT,m);upload(rig.bones());let was=0;const act=Act();let now={look:1,walk:0,wave:0};const mix={calm:1},on={gaze:1,blink:1,talk:0};let clock=0,pose={};
+  const express=dt=>{clock+=dt;const k=1-Math.exp(-dt*11);for(const m in Face.MOODS)mix[m]=(mix[m]||0)+((m===mood)-(mix[m]||0))*k;for(const m of["blink","talk"])on[m]+=(DO[m]-on[m])*k;const sum=a=>["Spine","Chest","Neck","Head"].reduce((x,n)=>x+(pose[n]?pose[n][a]:0),0),g=Math.min(1,now.wave*2)*(mood==="calm"?mix.calm:0);on.head=[sum(1),sum(0)];face(Face.at(clock,{...mix,calm:mix.calm-g,smile:mix.smile+g},on))};
+  const posture=t=>pose=Pose.at(t,now=act(DO));for(let i=0;i<60;i++)rig.advance(1/30,()=>Pose.at(0,{}));rig.restart();
+  gl.enable(gl.DEPTH_TEST);ground=c=>{document.body.style.background=c;gl.clearColor(...[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255),1)};ground(window.SHOT&&SHOT.ground||GROUND);const U=k=>gl.getUniformLocation(P,k),uM=U("M"),uL=U("L"),uK=U("lit"),uI=U("ink"),uT=U("tint"),uS=U("skin");
+  const axes=()=>{const a=Math.sin(yaw),c=Math.cos(yaw),s=Math.sin(pitch),k=Math.cos(pitch);return{r:[c,0,-a],u:[-a*s,k,-c*s],f:[a*k,s,c*k]}};
+  const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];window.axes=axes;
+  const paint=(x0,y0,w,h)=>{gl.viewport(x0,y0,w,h);
+      const{r,u,f}=axes(),fov=.30,dist=size/2/Math.tan(fov/2),y=1/Math.tan(fov/2),x=y*h/w,near=Math.max(.02,dist-1.6),far=dist+1.6,A=(far+near)/(near-far),D=2*far*near/(near-far),tr=-dot(r,at),tu=-dot(u,at),tf=-dot(f,at)-dist;
+      gl.uniformMatrix4fv(uM,false,[x*r[0],y*u[0],A*f[0],-f[0],x*r[1],y*u[1],A*f[1],-f[1],x*r[2],y*u[2],A*f[2],-f[2],x*tr,y*tu,A*tf+D,-tf]);
+      const l=[0,1,2].map(i=>-.35*r[i]+.55*u[i]+.76*f[i]);gl.uniform3fv(uL,l);gl.uniform1f(uK,lit);
+      for(const q of parts){q.two?gl.disable(gl.CULL_FACE):gl.enable(gl.CULL_FACE);gl.uniform1f(uS,q.skin);gl.bindVertexArray(q.va);gl.drawElements(gl.TRIANGLES,q.n,q.k,0)}
+      gl.enable(gl.CULL_FACE);gl.cullFace(gl.FRONT);gl.uniform3f(uI,Math.min(.0021*h,Math.max(.0011*h,.0011*h/size)),w/2,h/2);for(const q of parts)if(q.ink){gl.uniform4f(uT,...q.ink,1);gl.bindVertexArray(q.va);gl.drawElements(gl.TRIANGLES,q.n,q.k,0)}
+      gl.cullFace(gl.BACK);gl.uniform3f(uI,0,1,1);gl.uniform4f(uT,0,0,0,0)};
+  if(window.FILM)return FILM({cv,gl,rig,upload,paint,face,set:(a,b,c,d)=>{yaw=a;pitch=b;at=c;size=d}});
+  const draw=now=>{
+    const dt=Math.min(.05,(now-was)/1000||0);upload(rig.advance(dt,posture));express(dt);was=now;dirty=true;
+    if(goal){let far=0;const e=.18,go=(a,b)=>{far=Math.max(far,Math.abs(b-a));return a+(b-a)*e};yaw=go(yaw,goal[0]);pitch=go(pitch,goal[1]);at=at.map((x,i)=>go(x,goal[2][i]));size=go(size,goal[3]);if(far<1e-4)goal=null;dirty=true}
+    if(spin){yaw+=.008;dirty=true}
+    const fine=Math.max(2,devicePixelRatio),w=Math.round(cv.clientWidth*fine),h=Math.round(cv.clientHeight*fine);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;dirty=true}
+    if(dirty&&w&&h){dirty=false;gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);paint(0,0,w,h)}
+    requestAnimationFrame(draw)};
+  [at,size]=fit();draw(0);
+}
+const fingers=new Map();let gap=0;
+const pan=(dx,dy)=>{whole=false;const{r,u}=axes(),k=size/cv.clientHeight;at=at.map((x,i)=>x-r[i]*dx*k+u[i]*dy*k)};
+const zoom=k=>{whole=false;size=Math.min(4,Math.max(.12,size*k));goal=null;dirty=true};
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);fingers.set(e.pointerId,[e.clientX,e.clientY]);gap=0;goal=null;cv.classList.add("on")};
+cv.onpointermove=e=>{const o=fingers.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];fingers.set(e.pointerId,[e.clientX,e.clientY]);
+  if(fingers.size===2){const[a,b]=[...fingers.values()],g=Math.hypot(a[0]-b[0],a[1]-b[1]);if(gap)zoom(gap/g);gap=g;pan(dx/2,dy/2)}
+  else if(e.buttons&2||e.shiftKey)pan(dx,dy);else{yaw-=dx*.008;pitch=Math.min(1.5,Math.max(-1.5,pitch+dy*.008))}dirty=true};
+cv.onpointerup=cv.onpointercancel=e=>{fingers.delete(e.pointerId);gap=0;if(!fingers.size)cv.classList.remove("on")};
+cv.oncontextmenu=e=>e.preventDefault();cv.addEventListener("wheel",e=>{e.preventDefault();zoom(Math.exp(e.deltaY*(e.ctrlKey?.01:.0015)))},{passive:false});
+document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{const v=VIEWS[b.dataset.v],t=2*Math.PI;whole=b.dataset.v!=="face";goal=[v[0]+t*Math.round((yaw-v[0])/t),v[1],...(whole?fit():v.slice(2))];toggle(spinB,spin=false)});
+const spinB=document.getElementById("spin"),lightB=document.getElementById("light"),toggle=(b,v)=>b.setAttribute("aria-pressed",v);
+spinB.onclick=()=>{goal=null;toggle(spinB,spin=!spin)};lightB.onclick=()=>{lit=1-lit;dirty=true;toggle(lightB,!!lit)};
+const p0=document.querySelector("p");let shade=0;document.getElementById("ground").onclick=()=>{shade=(shade+1)%GROUNDS.length;ground(GROUNDS[shade]);p0.style.color=shade===2?"#fff":""};
+const windB=document.getElementById("wind");windB.onclick=()=>toggle(windB,!!(rig.wind.on=1-rig.wind.on));
+document.querySelectorAll("[data-m]").forEach((b,i,all)=>b.onclick=()=>{mood=b.dataset.m;all.forEach(x=>toggle(x,x===b));if(size>1.2&&!DO.walk&&!DO.wave){whole=false;goal=[yaw,0,...VIEWS.face.slice(2)]}});
+for(const k in DO){const b=document.getElementById(k);b.onclick=()=>toggle(b,!!(DO[k]=1-DO[k]))}
+start().catch(e=>{console.error(e);say("모델을 열지 못했습니다. Chrome에서 다시 열어 주세요.")});
+</script></html>
