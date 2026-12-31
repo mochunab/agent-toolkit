@@ -21,6 +21,12 @@
       "version": "0.1.0"
     },
     {
+      "name": "3d-look",
+      "source": "./skills/3d-look",
+      "description": "Make flat, toy-like 3D scenes look convincing without touching the model: one warm lamp with a blue back light, worn paint, distance haze. Tested values and Blender scripts.",
+      "version": "0.1.0"
+    },
+    {
       "name": "anime-3d-character",
       "source": "./plugins/anime-3d-character",
       "description": "Build a painted, rigged and moving anime 3D character (GLB and browser viewer) from a front/side/back character sheet, in code and without Blender. Step guide plus a working example project.",
