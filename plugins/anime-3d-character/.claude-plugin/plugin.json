@@ -1,6 +1,6 @@
 {
   "name": "anime-3d-character",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Build a painted, rigged and moving anime 3D character (GLB and browser viewer) from a front/side/back character sheet, in code and without Blender.",
   "author": {
     "name": "mochunab"

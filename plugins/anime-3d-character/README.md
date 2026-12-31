@@ -2,6 +2,14 @@
 
 정면·옆·뒤가 있는 캐릭터 그림을 AI 에이전트에게 주면, 원화처럼 색칠되고 움직이는 3D 모델을 코드로 만들게 하는 스킬이다. Blender는 쓰지 않는다.
 
+**[브라우저에서 바로 보기: 캐릭터 1호 데모](https://character-demo.pages.dev/anime01/)** (약 13MB를 받는다)
+
+[![캐릭터 1호. 3D 모델을 앞, 얼굴 가까이, 뒤에서 본 모습](assets/hero.jpg)](https://character-demo.pages.dev/anime01/)
+
+아래는 위 줄이 원화, 아래 줄이 이 스킬로 만든 3D 모델이다.
+
+![원화와 3D 모델을 같은 크기로 비교한 그림. 정면, 옆, 뒤](assets/compare.jpg)
+
 **먼저 알아둘 것**
 
 - 그림을 넣으면 저절로 나오는 도구가 아니다. 머리카락과 옷은 에이전트가 그림을 재서 새로 짠다. 중간 결과를 보고 고쳐 달라고 말해 줄 사람이 필요하다.
@@ -72,7 +80,7 @@ uv run --no-project --with pillow --with numpy python export.py
 open out/mychar_viewer.html
 ```
 
-예시 캐릭터의 원화와 칠한 그림은 이 저장소에 없다. 그래서 이때 나오는 색은 단순하다. 원화풍 색은 이미지 모델로 칠한 뒤에 나온다.
+이때 나오는 색은 위 그림보다 단순하다. 원화풍 색은 이미지 모델로 칠한 뒤에 나온다. 칠하는 데 쓴 그림 파일은 이 저장소에 없다.
 
 ## 오류 해결
 
@@ -89,6 +97,7 @@ open out/mychar_viewer.html
 
 - 이 스킬의 문서와 코드는 [MIT](https://github.com/mochunab/agent-toolkit/blob/main/LICENSE)다.
 - 얼굴 맞추기 도구와 기본 몸은 toyxyz의 [Anime-Character-AI-Guide](https://github.com/toyxyz/Anime-Character-AI-Guide)다. 저장소에 넣지 않고 새 캐릭터를 시작할 때 원저장소에서 내려받는다. 코드는 MIT, 몸과 문서는 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)이다. 만든 모델에는 이 몸이 들어 있으므로, **공개하거나 팔 때 toyxyz와 라이선스를 적고 고친 내용을 밝힌다.**
+- 데모와 위 그림 속 모델도 toyxyz의 기본 몸을 고쳐 만들었다. 비율, 얼굴, 옷, 머리를 바꿨다.
 - 걸음 기록은 [Van Criekinge 외 2023](https://doi.org/10.6084/m9.figshare.24192480.v1)에서 여성 7명의 평균을 낸 것이다. CC0다.
 
 에이전트용 지침은 [SKILL.md](skills/anime-3d-character/SKILL.md)에 있다.
