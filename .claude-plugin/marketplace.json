@@ -27,6 +27,12 @@
       "version": "0.1.0"
     },
     {
+      "name": "site-design",
+      "source": "./skills/site-design",
+      "description": "Build landing pages that do not look AI-generated: pick one scene that only fits this business, use photos instead of drawn shapes, and have a separate agent review the result. Korean instructions.",
+      "version": "0.1.0"
+    },
+    {
       "name": "anime-3d-character",
       "source": "./plugins/anime-3d-character",
       "description": "Build a painted, rigged and moving anime 3D character (GLB and browser viewer) from a front/side/back character sheet, in code and without Blender. Step guide plus a working example project.",

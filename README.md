@@ -18,9 +18,10 @@ mochunab이 공유하는 에이전트 스킬·플러그인·MCP 서버·가이�
 | Photo Watermark Remover | 같은 반투명 로고가 찍힌 사진 여러 장에서 투명도·색 모델을 추정해 생성형 AI 없이 원본을 복원하는 Python CLI 도구 | [Photo Watermark README](tools/photo-watermark/README.md) |
 | 3D QA (3D 모델 시각 검수) | 기준 그림과 3D 렌더의 실루엣 겹침률·비율 오차를 재고, 수정 전후 히트맵으로 고치지 않은 부위가 바뀌면 경고 (OpenCV) | [3D QA README](skills/3d-qa/README.md) |
 | 3D Look (3D 빛·칠·깊이) | 납작하고 장난감 같은 3D 장면을 모양은 그대로 두고 노란 전등 하나와 파란 뒷빛, 낡은 칠, 거리 안개로 고침 (Blender, three.js 일부) | [3D Look README](skills/3d-look/README.md) |
+| Site Design (AI 티 안 나는 사이트) | 가게에만 어울리는 장면을 정하고, 도형 대신 사진을 넣고, 다른 에이전트가 검사해 첫 페이지를 만들거나 고침 | [Site Design README](skills/site-design/README.md) |
 | 애니 3D 캐릭터 (anime-3d-character) | 정면·옆·뒤 캐릭터 그림으로 색칠되고 움직이는 3D 모델(GLB·브라우저 뷰어)을 에이전트가 코드로 만드는 순서와 예시 코드. Blender 불필요, macOS에서만 확인. [데모 보기](https://character-demo.pages.dev/anime01/) | [애니 3D 캐릭터 README](plugins/anime-3d-character/README.md) |
 
-공유할 때는 필요한 항목의 폴더 주소만 전달하면 된다. 도구는 각각 설치한다. Mac 앱 테스트 자동화는 실행 코드가 없는 문서 묶음이며, 필요한 외부 도구는 해당 가이드를 따라 설치한다. `agent-toolkit@mochunab-tools` 플러그인이 제공하는 것은 **Aside 스킬**이며, MCP 서버를 한꺼번에 설치하지 않는다. 보안 스킬·에이전트·훅·규칙은 별도 플러그인 `security-gate@mochunab-tools`로 설치한다. HWP 스킬도 독립 플러그인 `hwp@mochunab-tools`로 설치한다. 상세페이지 스킬은 독립 플러그인 `detail-page@mochunab-tools`로 설치한다. 홍보영상 스킬은 `consignment-content@mochunab-tools`이며 `detail-page`와 함께 설치한다. 쉬운 글쓰기 스킬은 독립 플러그인 `plain-writer@mochunab-tools`로 설치한다. QA 흐름 스킬은 독립 플러그인 `qa-flow@mochunab-tools`로 설치한다. 3D 검수 스킬은 독립 플러그인 `3d-qa@mochunab-tools`로, 3D 빛·칠 스킬은 `3d-look@mochunab-tools`로 설치한다. 애니 3D 캐릭터 스킬은 독립 플러그인 `anime-3d-character@mochunab-tools`로 설치한다. Photo Watermark Remover는 플러그인이 아닌 독립 Python CLI 도구이며 해당 폴더만 받아 실행한다.
+공유할 때는 필요한 항목의 폴더 주소만 전달하면 된다. 도구는 각각 설치한다. Mac 앱 테스트 자동화는 실행 코드가 없는 문서 묶음이며, 필요한 외부 도구는 해당 가이드를 따라 설치한다. `agent-toolkit@mochunab-tools` 플러그인이 제공하는 것은 **Aside 스킬**이며, MCP 서버를 한꺼번에 설치하지 않는다. 보안 스킬·에이전트·훅·규칙은 별도 플러그인 `security-gate@mochunab-tools`로 설치한다. HWP 스킬도 독립 플러그인 `hwp@mochunab-tools`로 설치한다. 상세페이지 스킬은 독립 플러그인 `detail-page@mochunab-tools`로 설치한다. 홍보영상 스킬은 `consignment-content@mochunab-tools`이며 `detail-page`와 함께 설치한다. 쉬운 글쓰기 스킬은 독립 플러그인 `plain-writer@mochunab-tools`로 설치한다. QA 흐름 스킬은 독립 플러그인 `qa-flow@mochunab-tools`로 설치한다. 3D 검수 스킬은 독립 플러그인 `3d-qa@mochunab-tools`로, 3D 빛·칠 스킬은 `3d-look@mochunab-tools`로 설치한다. 사이트 디자인 스킬은 `site-design@mochunab-tools`로 설치한다. 애니 3D 캐릭터 스킬은 독립 플러그인 `anime-3d-character@mochunab-tools`로 설치한다. Photo Watermark Remover는 플러그인이 아닌 독립 Python CLI 도구이며 해당 폴더만 받아 실행한다.
 
 ## 공유 주소
 
@@ -36,6 +37,7 @@ mochunab이 공유하는 에이전트 스킬·플러그인·MCP 서버·가이�
 - [Photo Watermark Remover 안내](https://github.com/mochunab/agent-toolkit/tree/main/tools/photo-watermark)
 - [3D QA 안내](https://github.com/mochunab/agent-toolkit/tree/main/skills/3d-qa)
 - [3D Look 안내](https://github.com/mochunab/agent-toolkit/tree/main/skills/3d-look)
+- [Site Design 안내](https://github.com/mochunab/agent-toolkit/tree/main/skills/site-design)
 - [애니 3D 캐릭터 안내](https://github.com/mochunab/agent-toolkit/tree/main/plugins/anime-3d-character)
 
 ## 라이선스
