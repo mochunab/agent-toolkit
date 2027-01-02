@@ -14,10 +14,13 @@ AI로 만든 3D가 납작하고 장난감처럼 보일 때, 모양은 그대로 
 | `scripts/blender_wear.py` | 새것 같은 칠에 벗겨진 자국, 때, 얼룩을 입힌다 |
 | `scripts/blender_haze.py` | 먼 곳을 하늘색으로 흐려 깊이를 만든다. 세기별로 한 장씩 찍는다 |
 | `scripts/hair_mix.py` | 헬멧 같은 3D 머리카락에서 위는 원래 머리를 남기고 지정한 높이 아래만 가닥으로 바꾼다 |
+| `scripts/walk_check.py` | 3D 걷기 동작(`.fbx`·`.glb`·`.blend`)을 실제 여성 7명 범위(10항목)로 재고 `--fix`로 과장된 흔들림·발 폭을 줄인다 |
 | `scripts/sheet.py` | 그림 여러 장에 이름을 붙여 한 장으로 모은다 |
+| `assets/walk_women.npz` | 보통 여성 7명(52회 양발 걸음)의 평균 걸음 데이터 ([Van Criekinge 외 2023](https://doi.org/10.6084/m9.figshare.24192480.v1), CC0) |
 | `references/blender.md` | 역광, 손떨림, 모션 블러, 필름 톤, 후처리 순서와 시작값. 해 보고 버린 것도 적었다 |
 | `references/photo.md` | 플라스틱 같은 사람 캐릭터의 겉을 사진처럼 바꾸는 순서와 주문글. 바로 돌리는 코드는 없고, 에이전트가 읽고 그 모델에 맞게 짠다. 그림 AI가 따로 필요하다 |
 | `references/hair.md` | 헬멧 같은 3D 머리를 가닥으로 고치는 순서, 값, 함정. 무료 도구 [AnyHair](https://github.com/baitouwuya/any-hair)(Apache-2.0)가 따로 필요하다 |
+| `references/walk.md` | 거들먹거리는 3D 걸음을 보통 사람 10항목 범위로 검사·보정하는 순서와 함정 |
 | `references/threejs.md` | three.js 연필·수채 그림책 화면에서 쓰는 거리 안개와 저녁빛 |
 
 ![도구 두 개를 차례로 돌린 화면](assets/tools-example.jpg)
@@ -26,7 +29,7 @@ AI로 만든 3D가 납작하고 장난감처럼 보일 때, 모양은 그대로 
 
 ## 필요한 것
 
-- [Blender](https://www.blender.org/download/) 5 이상. macOS의 Blender 5에서 EEVEE로 확인했다 (`hair_mix.py`는 Blender 5.3 Cycles, macOS Apple 칩에서 확인)
+- [Blender](https://www.blender.org/download/) 5 이상. macOS의 Blender 5에서 EEVEE로 확인했다 (`hair_mix.py`는 Blender 5.3 Cycles, `walk_check.py`는 Blender 5.3 Workbench, 모두 macOS Apple 칩에서 확인)
 - `hair_mix.py`만 [AnyHair](https://github.com/baitouwuya/any-hair/releases) `.whl` 파일을 받아 폴더에 풀어 쓴다 (`references/hair.md` 참고)
 - `sheet.py`만 Python 3.10 이상과 Pillow가 필요하다: `python3 -m pip install pillow`
 
@@ -107,6 +110,6 @@ BLENDER=/Applications/Blender.app/Contents/MacOS/Blender     # macOS 기본 위�
 
 ## 라이선스
 
-직접 제작한 코드와 문서이며 [MIT](https://github.com/mochunab/agent-toolkit/blob/main/LICENSE)로 배포한다. Blender, Pillow, AnyHair는 포함하지 않으며 각 프로젝트의 라이선스(AnyHair는 Apache-2.0)를 따른다. 예시 화면의 나무, 벽 재질과 소품은 [Poly Haven](https://polyhaven.com)의 CC0 자료다.
+직접 제작한 코드와 문서이며 [MIT](https://github.com/mochunab/agent-toolkit/blob/main/LICENSE)로 배포한다. Blender, Pillow, AnyHair는 포함하지 않으며 각 프로젝트의 라이선스(AnyHair는 Apache-2.0)를 따른다. `assets/walk_women.npz`는 [Van Criekinge 외 2023](https://doi.org/10.6084/m9.figshare.24192480.v1)의 CC0 보행 데이터 중 21~25세 여성 7명 평균을 가공한 CC0 자료다. 예시 화면의 나무, 벽 재질과 소품은 [Poly Haven](https://polyhaven.com)의 CC0 자료다.
 
 에이전트용 지침은 [SKILL.md](SKILL.md)에 있다.

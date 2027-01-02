@@ -23,8 +23,8 @@
     {
       "name": "3d-look",
       "source": "./skills/3d-look",
-      "description": "Make flat, toy-like 3D scenes look convincing without touching the model: one warm lamp with a blue back light, worn paint, distance haze. Includes guides and Blender scripts for photo-like character skin and fixing helmet-like 3D hair with AnyHair.",
-      "version": "0.3.0"
+      "description": "Make flat, toy-like 3D scenes look convincing without touching the model: one warm lamp with a blue back light, worn paint, distance haze. Includes guides, CC0 walk data and Blender scripts for photo-like character skin, fixing helmet-like 3D hair with AnyHair, and calming exaggerated walks.",
+      "version": "0.4.0"
     },
     {
       "name": "site-design",
