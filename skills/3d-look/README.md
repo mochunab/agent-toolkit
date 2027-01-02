@@ -15,6 +15,7 @@ AI로 만든 3D가 납작하고 장난감처럼 보일 때, 모양은 그대로 
 | `scripts/blender_haze.py` | 먼 곳을 하늘색으로 흐려 깊이를 만든다. 세기별로 한 장씩 찍는다 |
 | `scripts/sheet.py` | 그림 여러 장에 이름을 붙여 한 장으로 모은다 |
 | `references/blender.md` | 역광, 손떨림, 모션 블러, 필름 톤, 후처리 순서와 시작값. 해 보고 버린 것도 적었다 |
+| `references/photo.md` | 플라스틱 같은 사람 캐릭터의 겉을 사진처럼 바꾸는 순서와 주문글. 바로 돌리는 코드는 없고, 에이전트가 읽고 그 모델에 맞게 짠다. 그림 AI가 따로 필요하다 |
 | `references/threejs.md` | three.js 연필·수채 그림책 화면에서 쓰는 거리 안개와 저녁빛 |
 
 ![도구 두 개를 차례로 돌린 화면](assets/tools-example.jpg)
@@ -98,7 +99,7 @@ BLENDER=/Applications/Blender.app/Contents/MacOS/Blender     # macOS 기본 위�
 
 - 모양과 비율은 고치지 않는다. 그 검사는 [3d-qa](../3d-qa/README.md)가 한다.
 - 실사에 가까운 3D용이다. 그림책이나 셀 애니 화면에 쓰면 그림체가 깨진다.
-- 사람 피부에는 `blender_wear.py`를 쓰지 않는다.
+- 사람 피부에는 `blender_wear.py`를 쓰지 않는다. 살은 `references/photo.md`의 방법으로 고친다.
 - Cycles, Windows, Linux에서는 실행해 보지 않았다.
 
 ## 라이선스

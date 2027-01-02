@@ -17,7 +17,7 @@ mochunab이 공유하는 에이전트 스킬·플러그인·MCP 서버·가이�
 | QA Flow (AT·FV·RT 테스트 흐름) | 인수·기능 전체·회귀 테스트를 고르는 대로 진행. PRD 없이도 코드·이슈로 영향 범위를 찾아 TC 작성, 대본 우선 실행, 판정 등급 기록, 결과지 | [QA Flow README](plugins/qa-flow/README.md) |
 | Photo Watermark Remover | 같은 반투명 로고가 찍힌 사진 여러 장에서 투명도·색 모델을 추정해 생성형 AI 없이 원본을 복원하는 Python CLI 도구 | [Photo Watermark README](tools/photo-watermark/README.md) |
 | 3D QA (3D 모델 시각 검수) | 기준 그림과 3D 렌더의 실루엣 겹침률·비율 오차를 재고, 수정 전후 히트맵으로 고치지 않은 부위가 바뀌면 경고 (OpenCV) | [3D QA README](skills/3d-qa/README.md) |
-| 3D Look (3D 빛·칠·깊이) | 납작하고 장난감 같은 3D 장면을 모양은 그대로 두고 노란 전등 하나와 파란 뒷빛, 낡은 칠, 거리 안개로 고침 (Blender, three.js 일부) | [3D Look README](skills/3d-look/README.md) |
+| 3D Look (3D 빛·칠·깊이) | 납작하고 장난감 같은 3D 장면을 모양은 그대로 두고 노란 전등 하나와 파란 뒷빛, 낡은 칠, 거리 안개로 고침. 사람 캐릭터의 겉을 사진처럼 바꾸는 순서도 있음 (Blender, three.js 일부) | [3D Look README](skills/3d-look/README.md) |
 | Site Design (AI 티 안 나는 사이트) | 가게에만 어울리는 장면을 정하고, 도형 대신 사진을 넣고, 다른 에이전트가 검사해 첫 페이지를 만들거나 고침 | [Site Design README](skills/site-design/README.md) |
 | 애니 3D 캐릭터 (anime-3d-character) | 정면·옆·뒤 캐릭터 그림으로 색칠되고 움직이는 3D 모델(GLB·브라우저 뷰어)을 에이전트가 코드로 만드는 순서와 예시 코드. Blender 불필요, macOS에서만 확인. [데모 보기](https://character-demo.pages.dev/anime01/) | [애니 3D 캐릭터 README](plugins/anime-3d-character/README.md) |
 

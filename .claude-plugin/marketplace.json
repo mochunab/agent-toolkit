@@ -23,8 +23,8 @@
     {
       "name": "3d-look",
       "source": "./skills/3d-look",
-      "description": "Make flat, toy-like 3D scenes look convincing without touching the model: one warm lamp with a blue back light, worn paint, distance haze. Tested values and Blender scripts.",
-      "version": "0.1.0"
+      "description": "Make flat, toy-like 3D scenes look convincing without touching the model: one warm lamp with a blue back light, worn paint, distance haze. Includes a step-by-step guide for giving a character a photo skin. Tested values and Blender scripts.",
+      "version": "0.2.0"
     },
     {
       "name": "site-design",
